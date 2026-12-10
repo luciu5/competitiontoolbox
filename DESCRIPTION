@@ -22,6 +22,7 @@ Description: A graphical user interface for simulating the effects of horizontal
              assortment of different economic models. The interface is powered by the 'Shiny' web application framework from
              'RStudio'. Vertical merger simulations are provided by the 'vertical' package.
 URL: https://github.com/luciu5/competitiontoolbox
+BugReports: https://github.com/luciu5/competitiontoolbox/issues
 Suggests: testthat, knitr, rmarkdown, remotes
 VignetteBuilder: knitr
 License: CC0

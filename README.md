@@ -7,6 +7,8 @@ An accessible public instance of the `competitiontoolbox` web interface is locat
 <br>
 <br>
 
+[Release notes](NEWS.md) · [Report a bug](https://github.com/luciu5/competitiontoolbox/issues/new?template=bug_report.yml)
+
 ## Why `competitiontoolbox`?
 
 `competitiontoolbox` provides researchers and practitioners with an easy-to-use interactive environment that introduces a variety of merger simulation models encountered in antitrust frameworks. The app provides a useful launching point for users interested in conducting their own merger simulation analyses.
