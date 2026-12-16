@@ -5,15 +5,15 @@
 \alias{indicboxdata}
 \title{Box Plot Statistics for "Indices" Tab}
 \format{
-A data frame with 2,303 rows and 10 variables
+A data frame with 2,652 rows and 10 variables
 \describe{
-  \item{Cut_type}{Firm Count, HHI, Delta HHI, UPP, CMCR, Harm 2nd, Party Gap}
+  \item{Cut_type}{Firm Count, HHI, Delta HHI, UPP, CMCR, Harm2nd}
   \item{Cut_value}{axis units depending on Cut_type}
   \item{shareOutThresh}{outside share threshold in percent (20--70)}
-  \item{Supply}{pooled, bertrand, cournot, auction}
+  \item{Supply}{pooled, bertrand, cournot, auction, bargaining}
   \item{Demand}{pooled, log, logit, aids, ces, linear}
-  \item{high_wisk}{maximum}
-  \item{low_wisk}{minimum}
+  \item{high_wisk}{upper boxplot whisker}
+  \item{low_wisk}{lower boxplot whisker}
   \item{pct25}{25th percentile boxplot line}
   \item{pct50}{50th percentile boxplot line}
   \item{pct75}{75th percentile boxplot line}

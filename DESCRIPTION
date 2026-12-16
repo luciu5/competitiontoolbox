@@ -1,8 +1,8 @@
 Package: competitiontoolbox
 Type: Package
 Title: A Graphical User Interface for Antitrust and Trade Practitioners
-Version: 0.7.4
-Date: 2026-08-25
+Version: 0.7.5
+Date: 2026-12-16
 Authors@R: c(person("Charles", "Taragin", email = "ctaragin+competitiontoolbox@gmail.com",
                   role = c("aut", "cre")),
              person("Kenneth", "Rios", email = "krios@econicpartners.com",
@@ -12,12 +12,13 @@ Authors@R: c(person("Charles", "Taragin", email = "ctaragin+competitiontoolbox@g
                   )
 Author: Charles Taragin [aut, cre], Kenneth Rios [aut], Paulette Wolak [aut]
 Maintainer: Charles Taragin <ctaragin+competitiontoolbox@gmail.com>
-Depends: R (>= 2.10), antitrust (>= 0.99.33), trade (>= 0.8.6), shiny, rhandsontable
+Depends: R (>= 2.10), antitrust (>= 0.99.36), trade (>= 0.8.7), shiny, rhandsontable
 Imports: bslib, ggplot2
 Description: A graphical user interface for simulating the effects of mergers, tariffs, and quotas under an
              assortment of different economic models. The interface is powered by the 'Shiny' web application framework from 
              'RStudio'.
 URL: https://github.com/luciu5/competitiontoolbox
+BugReports: https://github.com/luciu5/competitiontoolbox/issues
 Suggests: testthat
 License: CC0
 Encoding: UTF-8

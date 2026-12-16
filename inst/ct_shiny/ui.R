@@ -150,7 +150,7 @@ horizontal_results_tabs <- function() {
       tableOutput("results"),
       note_box(
         tags$b("Note: "),
-        "All price changes as well as compensating marginal cost reduction are (post-merger) share-weighted averages. ",
+        "Cournot cost reductions are aggregated using baseline plant outputs. ",
         "A negative Consumer Harm number denotes benefit, while a negative Producer Benefit number denotes harm. ",
         "Numbers in parentheses denote harm and benefit as a percentage of post-merger revenues."
       )
@@ -213,7 +213,7 @@ vertical_results_tabs <- function() {
       tableOutput("resultsVertical"),
       note_box(
         tags$b("Note: "),
-        "All price changes as well as compensating marginal cost reduction are (post-merger) share-weighted averages. ",
+        "Price changes are measured relative to pre-merger prices. ",
         "A negative Consumer Harm number denotes benefit, while a negative Producer Benefit number denotes harm."
       )
     ),
@@ -326,7 +326,7 @@ trade_results_tabs <- function(type) {
       htmlOutput(paste0("overIDText", suffix)),
       h4("Parameters"),
       verbatimTextOutput(paste0("parameters", suffix)),
-      helpText("See the", tags$a(href = "https://CRAN.R-project.org/package=antitrust", "antitrust"), "package vignette for more details about the parameters displayed here.")
+      helpText("See the", tags$a(href = "https://CRAN.R-project.org/package=trade", "trade"), "package vignette for more details about the parameters displayed here.")
     ),
     bslib::nav_panel("R Code", value = code, verbatimTextOutput(paste0("results_code", suffix))),
     bslib::nav_panel(
@@ -447,7 +447,7 @@ tariffs_page <- function() {
       helpText(tags$ul(
         tags$li("Copy and paste or manually enter market data into the Inputs table."),
         tags$li("Click Simulate to simulate an", tags$em("ad valorem"), "tariff."),
-        tags$li("Default example simulates an increase in the ", tags$em("ad valorem"), "tariff from 5% to 25% on products produced by 'Firm1' and 'Firm2'."),
+        tags$li("The example raises duties for Firm1 and Firm2 from 5% to 25% of buyer prices. Enter a statutory rate d as d/(1+d)."),
         tags$li("Products without current or new tariffs are assumed to be produced domestically. Otherwise, products are assumed to be produced abroad.")
       )),
       hr(),
@@ -510,7 +510,7 @@ quotas_page <- function() {
       helpText(tags$ul(
         tags$li("Copy and paste or manually enter market data into the Inputs table."),
         tags$li("Click Simulate to simulate a quota."),
-        tags$li("Default example simulates an increase in the quota from 100% of current output to 75% of current output on products produced by 'Firm1' and 'Firm2'."),
+        tags$li("Firm1 and Firm2 start without quotas (Inf). The example caps their products at 75% of current output."),
         tags$li("Products without current or new quotas are assumed to be produced domestically. Otherwise, products are assumed to be produced abroad.")
       )),
       hr(),

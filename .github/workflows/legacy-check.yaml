@@ -1,0 +1,55 @@
+name: Legacy GUI on macOS
+on:
+  push:
+    branches: [legacy]
+  pull_request:
+    branches: [legacy]
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: competitiontoolbox
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: luciu5/antitrust
+          ref: legacy
+          path: antitrust
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: luciu5/trade
+          ref: legacy
+          path: trade
+          persist-credentials: false
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          r-version: oldrel-1
+      - uses: r-lib/actions/setup-pandoc@v2
+      - name: Install R dependencies
+        shell: Rscript {0}
+        run: |
+          print(sessionInfo())
+          packages <- c("antitrust", "trade", "competitiontoolbox")
+          deps <- unlist(lapply(packages, function(pkg) {
+            fields <- read.dcf(file.path(pkg, "DESCRIPTION"),
+                               fields = c("Depends", "Imports", "Suggests"))
+            trimws(sub(" *[(].*$", "", unlist(strsplit(fields[!is.na(fields)], ","))))
+          }))
+          install.packages(setdiff(deps, c(packages, "R", rownames(installed.packages()))),
+                           repos = "https://cloud.r-project.org", type = "binary")
+      - name: Build both manuals and check the GUI with the matching packages
+        run: |
+          set -eu
+          for pkg in antitrust trade; do
+            R CMD build "$pkg"
+            tar -tzf "${pkg}"_*.tar.gz | grep -Fx "$pkg/inst/doc/Reference.html"
+            R CMD INSTALL "${pkg}"_*.tar.gz
+          done
+          R CMD build competitiontoolbox
+          R CMD check --no-manual competitiontoolbox_*.tar.gz
