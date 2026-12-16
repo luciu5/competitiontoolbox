@@ -37,31 +37,9 @@ jobs:
       - uses: r-hub/actions/checkout@v1
       - uses: r-hub/actions/platform-info@v1
         with:
-
           job-config: ${{ matrix.config.job-config }}
-      - name: Check CRAN source versions before installing dependencies
-        id: sources
-        shell: Rscript {0}
-        run: |
-          db <- available.packages(repos = "https://cran.r-project.org", type = "source")
-          extra <- "any::rcmdcheck"
-          pins <- c(antitrust = "293b64d333d832127fe47dc1ddfb82ca9c880d3b",
-                    trade = "71cb9d4734f485c3f058ec54289aad255817e87c")
-          minimum <- c(antitrust = "0.99.36", trade = "0.8.7")
-          for (p in names(pins)) {
-            ver <- if (p %in% rownames(db)) db[p, "Version"] else "0"
-            message("CRAN source ", p, " ", ver)
-            if (compareVersion(ver, minimum[[p]]) < 0) {
-              message("Using pinned legacy source for ", p)
-              extra <- c(extra, paste0("luciu5/", p, "@", pins[[p]]))
-            }
-          }
-          cat("extra=", paste(extra, collapse = ","), "\n", sep = "",
-              file = Sys.getenv("GITHUB_OUTPUT"), append = TRUE)
       - uses: r-hub/actions/setup-deps@v1
         with:
-          extra-packages: ${{ steps.sources.outputs.extra }}
-
           job-config: ${{ matrix.config.job-config }}
       - name: Record installed economic dependencies
         shell: Rscript {0}
@@ -69,7 +47,6 @@ jobs:
           print(installed.packages()[c("antitrust", "trade"), c("Version", "Built")])
       - uses: r-hub/actions/run-check@v1
         with:
-
           job-config: ${{ matrix.config.job-config }}
 
   other-platforms:
@@ -90,30 +67,9 @@ jobs:
 
       - uses: r-hub/actions/platform-info@v1
         with:
-
           job-config: ${{ matrix.config.job-config }}
-      - name: Check CRAN source versions before installing dependencies
-        id: sources
-        shell: Rscript {0}
-        run: |
-          db <- available.packages(repos = "https://cran.r-project.org", type = "source")
-          extra <- "any::rcmdcheck"
-          pins <- c(antitrust = "293b64d333d832127fe47dc1ddfb82ca9c880d3b",
-                    trade = "71cb9d4734f485c3f058ec54289aad255817e87c")
-          minimum <- c(antitrust = "0.99.36", trade = "0.8.7")
-          for (p in names(pins)) {
-            ver <- if (p %in% rownames(db)) db[p, "Version"] else "0"
-            message("CRAN source ", p, " ", ver)
-            if (compareVersion(ver, minimum[[p]]) < 0) {
-              message("Using pinned legacy source for ", p)
-              extra <- c(extra, paste0("luciu5/", p, "@", pins[[p]]))
-            }
-          }
-          cat("extra=", paste(extra, collapse = ","), "\n", sep = "",
-              file = Sys.getenv("GITHUB_OUTPUT"), append = TRUE)
       - uses: r-hub/actions/setup-deps@v1
         with:
-          extra-packages: ${{ steps.sources.outputs.extra }}
           job-config: ${{ matrix.config.job-config }}
 
       - name: Record installed economic dependencies
@@ -121,6 +77,9 @@ jobs:
         run: |
           print(installed.packages()[c("antitrust", "trade"), c("Version", "Built")])
       - uses: r-hub/actions/run-check@v1
+        env:
+          _R_CHECK_CRAN_INCOMING_: ${{ matrix.config.name == 'linux' && 'true' || 'false' }}
+          _R_CHECK_CRAN_INCOMING_REMOTE_: ${{ matrix.config.name == 'linux' && 'true' || 'false' }}
         with:
           job-config: ${{ matrix.config.job-config }}
 

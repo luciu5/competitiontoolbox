@@ -7,6 +7,7 @@
 #' @rawNamespace import(antitrust, except = sim)
 #' @rawNamespace import(trade, except = sim)
 #' @import bslib shiny rhandsontable
+#' @importFrom ggplot2 ggplot
 #' @details
 #'
 #' \code{ct_shiny} launches a shiny interface for the \code{antitrust} and \code{trade} packages.
@@ -43,7 +44,6 @@ ct_shiny <- function() {
 
 
 trade_shiny <- function() {
-  cruft <- ggplot2::is.ggplot(NA)
   ct_shiny()
 }
 
