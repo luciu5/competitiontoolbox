@@ -10,8 +10,8 @@ A data frame with 2,652 rows and 10 variables
   \item{Cut_type}{Firm Count, HHI, Delta HHI, UPP, CMCR, Harm2nd}
   \item{Cut_value}{axis units depending on Cut_type}
   \item{shareOutThresh}{outside share threshold in percent (20--70)}
-  \item{Supply}{pooled, bertrand, cournot, auction, bargaining}
-  \item{Demand}{pooled, log, logit, aids, ces, linear}
+  \item{Supply}{Pooled, bertrand, cournot, auction, bargaining}
+  \item{Demand}{Pooled, log, logit, aids, ces, linear}
   \item{high_wisk}{upper boxplot whisker}
   \item{low_wisk}{lower boxplot whisker}
   \item{pct25}{25th percentile boxplot line}

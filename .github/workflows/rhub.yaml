@@ -68,7 +68,18 @@ jobs:
       - uses: r-hub/actions/platform-info@v1
         with:
           job-config: ${{ matrix.config.job-config }}
+      - name: Use today's CRAN sources while oldrel binaries catch up
+        if: runner.os == 'macOS'
+        shell: Rscript {0}
+        run: |
+          options(repos = c(CRAN = "https://cran.r-project.org"), timeout = 600)
+          binary <- c("rcmdcheck", "sessioninfo", "shiny", "rhandsontable", "bslib",
+                      "ggplot2", "testthat", "BB", "MASS", "numDeriv", "nleqslv", "SQUAREM")
+          install.packages(setdiff(binary, rownames(installed.packages())), type = "binary")
+          for (p in c("antitrust", "trade")) install.packages(p, type = "source", dependencies = FALSE)
+          stopifnot(packageVersion("antitrust") >= "0.99.36", packageVersion("trade") >= "0.8.7")
       - uses: r-hub/actions/setup-deps@v1
+        if: runner.os != 'macOS'
         with:
           job-config: ${{ matrix.config.job-config }}
 
