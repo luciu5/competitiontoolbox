@@ -13,8 +13,8 @@ knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
 
 This guide takes you from a four-product horizontal merger in the app to a
 saved R script that reproduces it. You need basic R and the current
-`competitiontoolbox` package; this example uses `antitrust` 0.99.43 or later.
-No Bayesian estimation is involved.
+`competitiontoolbox` development package and the iovrse build of
+`antitrust` 1.0.1 or later that exports `calibrate_model()`.
 
 ## Open the app and choose the question
 
@@ -84,8 +84,8 @@ library(antitrust)
 upstream_spec <- antitrust::model_spec(
   demand = "logit", conduct = "bertrand", variant = "alm"
 )
-fit <- antitrust::calibrate(
-  demand = upstream_spec,
+fit <- antitrust::calibrate_model(
+  spec = upstream_spec,
   prices = simdata$price,
   shares = simdata$quantity / sum(simdata$quantity),
   margins = simdata$margin,
@@ -93,12 +93,19 @@ fit <- antitrust::calibrate(
   mktElast = -1,
   insideSize = sum(simdata$quantity), labels = simdata$product
 )
-simres <- antitrust::simulate(
-  fit,
-  ownerPost = 1 * outer(simdata$owner_post, simdata$owner_post, "=="),
-  mcDelta = simdata$cost_change
+change <- antitrust::counterfactual(
+  ownership = 1 * outer(simdata$owner_post, simdata$owner_post, "=="),
+  costs = simdata$cost_change
 )
+simres <- antitrust::simulate(fit, change)
+checks <- antitrust::checkEquilibrium(simres)
+knitr::kable(checks, digits = 7)
 ```
+
+Each row in **Diagnostics** refers to the fitted baseline (`pre`) or the
+counterfactual (`post`). A `pass` applies only to that check. Investigate any
+`fail` before using the estimates. A check marked `not_run` or `unavailable`
+provides no evidence of convergence. Read solver warnings in **Messages** as well.
 
 ```{r results}
 result <- data.frame(
@@ -119,16 +126,18 @@ were normalized within the inside market; the fitted outside share changes that
 denominator. `inside_share_post_pct` rescales the four displayed products to
 100% and matches the app's **Details** quantity-share convention. For example,
 raw share .28627 becomes about 37.589% within the inside market.
-The app's industry price-change summary sums product percentage
-changes times the **raw full-market post-merger shares** (`share_post`),
-without rescaling them to sum to one.
-It is not the percentage change of an unweighted average price, nor a draw-wise
-uncertainty interval.
+
+The industry price change in **Summary** uses the Paasche price index from
+`antitrust`. It compares the cost of the post-merger basket at new and old
+prices. In this example the four baseline prices are identical, so it also
+equals the average product price change weighted by post-merger inside shares.
 
 ```{r weighted-change}
-c(app_industry_price_change_pct = sum(
-  result$price_change_pct * result$share_post
-), outside_share_post = 1 - sum(result$share_post))
+industry <- 100 * antitrust::calcPriceDelta(simres, market = TRUE, index = "paasche")
+basket <- with(result, 100 * (sum(price_post * share_post) /
+                              sum(price_pre * share_post) - 1))
+stopifnot(isTRUE(all.equal(as.numeric(industry), basket)))
+c(industry_price_change_pct = industry, outside_share_post = 1 - sum(result$share_post))
 ```
 
 In **Summary**, positive **Consumer Harm** means consumers lose; a negative
@@ -146,9 +155,9 @@ this edit does not accumulate a second cost change on the previous run.
 
 ## Save and replay your analysis
 
-Open **R Code**, copy **all** the text, paste it into a plain text file named
-`merger-example.R`, and save it locally. The app provides copied code, not a
-file download button. The script defines `simdata`, constructs the selected
+After each edit, click **Simulate** again. **R Code** shows the last successful
+run on that page and clears if the next simulation fails. Open **R Code**, copy **all** the text, paste it into a plain text file named
+`merger-example.R`, and save it locally. The script defines `simdata`, constructs the selected
 model, calibrates `fit`, and computes `simres` without Shiny reactive objects.
 Append this provenance line to the saved script:
 
@@ -163,10 +172,8 @@ package checkout:
 Rscript --vanilla /path/to/merger-example.R
 ```
 
-Compare prices under identical inputs and controls. The copied script's
-`summary()` defaults to full-market shares, whereas the app's **Details** table
-shows inside-only shares. This is a denominator difference, not a different
-equilibrium. After running the copied script, obtain directly comparable columns:
+The copied script and **Details** both use inside-only quantity shares for
+this example. To reproduce that calculation from the full-market shares, run
 
 ```{r app-details-comparison}
 raw_share_post <- antitrust::calcShares(simres, preMerger = FALSE)
@@ -193,8 +200,14 @@ for those studies.
 
 For a script-based horizontal workflow, read
 [antitrust's Workflow](https://github.com/luciu5/antitrust/blob/master/vignettes/Workflow.Rmd).
-For other tasks, use the linked supply-chain guides in
-[vertical](https://github.com/luciu5/vertical#readme) or the
-[trade tariff guide](https://github.com/luciu5/trade/blob/master/vignettes/Reference.Rmd).
+For [vertical mergers](https://github.com/luciu5/vertical/blob/main/vignettes/linked-supply-chain-merger.Rmd),
+the grid supplies shares without a total market size. Treat welfare figures
+as normalized values. They do not measure total dollars for the market.
+
+For [trade policies](https://github.com/luciu5/trade/blob/master/vignettes/Reference.Rmd),
+enter tariffs as fractions of consumer price. Convert a statutory duty once
+with `trade::tariff_rate(.25)` to enter 0.20. Quotas are fractions of current
+output. A blank quota or `Inf` leaves output unlimited. The example caps the
+first two products at 75% of current output.
 These links lead to maintained source guides; they do not require building a
 website to use the package.

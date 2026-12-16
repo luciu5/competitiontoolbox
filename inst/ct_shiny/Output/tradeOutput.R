@@ -61,7 +61,8 @@ output$resultsTariffs <-
 
     if(input$inTabsetTariffs != "respanelTariffs" || input$simulateTariffs == 0|| is.null(valuesTariffs[["sim"]])){return()}
 
-    tradeMarketReport(valuesTariffs[["sim"]])
+    validate(need(!is.null(valuesTariffs$market), "Market summary unavailable. See Messages."))
+    valuesTariffs$market
 
   })
 
@@ -72,7 +73,8 @@ output$resultsQuota <-
 
     if(input$inTabsetQuota != "respanelQuota" || input$simulateQuota == 0|| is.null(valuesQuota[["sim"]])){return()}
 
-    tradeMarketReport(valuesQuota[["sim"]])
+    validate(need(!is.null(valuesQuota$market), "Market summary unavailable. See Messages."))
+    valuesQuota$market
 
   })
 
@@ -109,9 +111,9 @@ output$results_detailedTariffs <- renderTable({
     valuesTariffs[["sim"]], revenue = isRevenue,
     levels = FALSE, market = FALSE
   ))
-  result <- as.data.frame(result)
+  as.data.frame(result)
 
-})
+}, rownames = TRUE)
 
 # Quota
 output$results_detailedQuota <- renderTable({
@@ -124,9 +126,9 @@ output$results_detailedQuota <- renderTable({
     valuesQuota[["sim"]], revenue = isRevenue,
     levels = FALSE, market = FALSE
   ))
-  result <- as.data.frame(result)
+  as.data.frame(result)
 
-})
+}, rownames = TRUE)
 
 
 ## Display market elasticity in Elasticities tab
@@ -135,7 +137,7 @@ output$results_mktelastTariffs <- renderTable({
 
   if(input$inTabsetTariffs!= "elastpanelTariffs" || input$simulateTariffs == 0 || is.null(valuesTariffs[["sim"]])){return()}
 
-  if(input$pre_elast == "Current Tariff"){preTariff = TRUE}
+  if(input$pre_elastTariffs == "Current Tariff"){preTariff = TRUE}
   else{preTariff = FALSE}
 
   res <- as.matrix(trade::elast(valuesTariffs[["sim"]], preMerger=preTariff, market = TRUE))
@@ -149,7 +151,7 @@ output$results_mktelastQuota <- renderTable({
 
   if(input$inTabsetQuota!= "elastpanelQuota" || input$simulateQuota == 0 || is.null(valuesQuota[["sim"]])){return()}
 
-  if(input$pre_elast == "Current Quota"){ preQuota = TRUE}
+  if(input$pre_elastQuota == "Current Quota"){ preQuota = TRUE}
   else{preQuota = FALSE}
 
   res <- as.matrix(trade::elast(valuesQuota[["sim"]], preMerger=preQuota, market = TRUE))
@@ -228,7 +230,7 @@ output$results_diagnosticsTariffs <- renderTable({
   res <- tradeDiag(valuesTariffs[["sim"]])
   res
 
-}, digits = 0 ,rownames = TRUE, align = "c")
+}, digits = 2, rownames = TRUE, align = "c")
 
 # Quotas
 output$results_diagnosticsQuota <- renderTable({
@@ -238,7 +240,7 @@ output$results_diagnosticsQuota <- renderTable({
   res <- tradeDiag(valuesQuota[["sim"]])
   res
 
-}, digits = 0 ,rownames = TRUE, align = "c")
+}, digits = 2, rownames = TRUE, align = "c")
 
 
 ## Identify whether the model is over-identified in Diagnostics tab
@@ -285,8 +287,7 @@ output$results_codeTariffs <- renderPrint({
 
   if(input$inTabsetTariffs != "codepanelTariffs"){return()}
 
-  thiscode <- tradeTemplateCode("Tariffs")
-  cat(thiscode)
+  cat(req(valuesTariffs$code), sep = "\n")
 })
 
 # Quotas
@@ -294,8 +295,7 @@ output$results_codeQuota <- renderPrint({
 
   if(input$inTabsetQuota != "codepanelQuota"){return()}
 
-  thiscode <- tradeTemplateCode("Quotas")
-  cat(thiscode)
+  cat(req(valuesQuota$code), sep = "\n")
 })
 
 
@@ -305,7 +305,7 @@ output$warningsTariffs <- renderPrint({
 
   if(input$inTabsetTariffs!= "msgpanelTariffs" || input$simulateTariffs == 0 || is.null(valuesTariffs[["msg"]])){return()}
 
-  print(valuesTariffs[["msg"]]$warning)
+  cat(valuesTariffs$msg$warning, sep = "\n")
 })
 
 # Quotas
@@ -313,7 +313,7 @@ output$warningsQuota <- renderPrint({
 
   if(input$inTabsetQuota!= "msgpanelQuota" || input$simulateQuota == 0 || is.null(valuesQuota[["msg"]])){return()}
 
-  print(valuesQuota[["msg"]]$warning)
+  cat(valuesQuota$msg$warning, sep = "\n")
 })
 
 

@@ -219,7 +219,7 @@ normalize_model_inputs <- function(page, indata) {
   }
 
   if (page == "Horizontal") {
-    indata$mcDelta <- 0
+    indata$mcDelta <- numeric(nrow(indata))
     if ("mcDeltaInput" %in% colnames(indata)) {
       indata$mcDelta <- indata$mcDeltaInput
       indata$mcDelta[is.na(indata$mcDelta)] <- 0
@@ -235,6 +235,8 @@ normalize_model_inputs <- function(page, indata) {
   }
 
   if (page == "Vertical") {
+    # Handsontable appends units to vertical margin headers on edit.
+    names(indata) <- sub("^(marginsUp|marginsDown)\\s.*", "\\1", names(indata), perl = TRUE)
     indata <- indata[!is.na(indata$sharesDown), , drop = FALSE]
   }
 
@@ -281,4 +283,24 @@ run_model <- function(spec, data, params = list()) {
   attr(result, "ct_fit") <- execution$fit
   attr(result, "ct_simulation_api") <- execution$simulation_api
   result
+}
+
+equilibrium_checks <- function(sim) {
+  switch(model_result_spec(sim)$upstream_package,
+    antitrust = antitrust::checkEquilibrium(sim),
+    trade = trade::checkEquilibrium(sim),
+    vertical = vertical::checkEquilibrium(sim)
+  )
+}
+
+# Preserve numeric inputs and quote user-supplied labels as R data.
+script_literal <- function(value) {
+  if (is.data.frame(value)) {
+    for (field in names(value)) {
+      if (is.factor(value[[field]])) value[[field]] <- as.character(value[[field]])
+    }
+  }
+  paste(capture.output(dput(value, control = c(
+    "keepNA", "keepInteger", "niceNames", "showAttributes", "digits17"
+  ))), collapse = "\n")
 }

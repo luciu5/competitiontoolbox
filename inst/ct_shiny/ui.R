@@ -1,6 +1,5 @@
 ## Load libraries
 require(competitiontoolbox)
-require(ggplot2)
 
 source(file.path(getwd(), "R/modelRegistry.R"))
 
@@ -8,6 +7,15 @@ source(file.path(getwd(), "R/modelRegistry.R"))
 logoURL <- "https://CRAN.R-project.org/package=antitrust"
 logoSrc <- "logo.png"
 logoAlt <- "competitiontoolbox sponsor logo"
+
+equilibrium_panel <- function(suffix) {
+  tagList(
+    h4("Equilibrium checks"),
+    helpText("Each row reports a check of the baseline (pre) or simulated market (post).",
+             "Review any fail status. Checks marked not_run or unavailable give no verdict."),
+    tableOutput(paste0("equilibrium", suffix))
+  )
+}
 
 app_theme <- bslib::bs_theme(
   version = 5,
@@ -150,7 +158,7 @@ horizontal_results_tabs <- function() {
       tableOutput("results"),
       note_box(
         tags$b("Note: "),
-        "All price changes as well as compensating marginal cost reduction are (post-merger) share-weighted averages. ",
+        "With observed prices, industry and merging-party changes use the post-merger basket. ",
         "A negative Consumer Harm number denotes benefit, while a negative Producer Benefit number denotes harm. ",
         "Numbers in parentheses denote harm and benefit as a percentage of post-merger revenues."
       )
@@ -183,13 +191,14 @@ horizontal_results_tabs <- function() {
     bslib::nav_panel(
       "Diagnostics",
       value = "diagpanel",
-      h4("Percent Differences between Inputted and Fitted Values Relative to Inputs"),
+      h4("Calibration differences (%)"),
       tableOutput("results_diag_elast"),
       tableOutput("results_diagnostics"),
       htmlOutput("overIDText"),
+      equilibrium_panel(""),
       h4("Parameters"),
       verbatimTextOutput("parameters"),
-      helpText("See the", tags$a(href = "https://CRAN.R-project.org/package=antitrust", "antitrust"), "package vignette for more details about the parameters displayed here.")
+      helpText("See the", tags$a(href = "https://github.com/luciu5/antitrust/tree/master/vignettes", "antitrust"), "package vignette for more details about the parameters displayed here.")
     ),
     bslib::nav_panel("R Code", value = "codepanel", verbatimTextOutput("results_code")),
     bslib::nav_panel(
@@ -213,7 +222,7 @@ vertical_results_tabs <- function() {
       tableOutput("resultsVertical"),
       note_box(
         tags$b("Note: "),
-        "All price changes as well as compensating marginal cost reduction are (post-merger) share-weighted averages. ",
+        "The grid provides shares without market size. Welfare figures use normalized shares and do not represent market-wide dollar totals. ",
         "A negative Consumer Harm number denotes benefit, while a negative Producer Benefit number denotes harm."
       )
     ),
@@ -245,13 +254,14 @@ vertical_results_tabs <- function() {
     bslib::nav_panel(
       "Diagnostics",
       value = "diagpanelVertical",
-      h4("Percent Differences between Inputted and Fitted Values Relative to Inputs"),
+      h4("Calibration differences (%)"),
       tableOutput("results_diag_elastVertical"),
       tableOutput("results_diagnosticsVertical"),
       htmlOutput("overIDTextVertical"),
+      equilibrium_panel("Vertical"),
       h4("Parameters"),
       verbatimTextOutput("parametersVertical"),
-      helpText("See the", tags$a(href = "https://CRAN.R-project.org/package=antitrust", "antitrust"), "package vignette for more details about the parameters displayed here.")
+      helpText("See the", tags$a(href = "https://github.com/luciu5/vertical/tree/main/vignettes", "vertical"), "package vignette for more details about the parameters displayed here.")
     ),
     bslib::nav_panel("R Code", value = "codepanelVertical", verbatimTextOutput("results_codeVertical")),
     bslib::nav_panel(
@@ -278,7 +288,6 @@ trade_results_tabs <- function(type) {
   msg <- if (is_tariff) "msgpanelTariffs" else "msgpanelQuota"
   current_label <- if (is_tariff) "Current Tariff" else "Current Quota"
   new_label <- if (is_tariff) "New Tariff" else "New Quota"
-  instrument <- if (is_tariff) "new tariff" else "new quota"
   supply_input <- if (is_tariff) "input.supplyTariffs" else "input.supplyQuota"
 
   bslib::navset_card_tab(
@@ -289,14 +298,20 @@ trade_results_tabs <- function(type) {
       tableOutput(paste0("results", suffix)),
       note_box(
         tags$b("Note: "),
-        "All price changes are (", instrument, ") share-weighted averages. Negative Consumer Harm or Net Harm numbers denote benefit."
+        "With observed prices, the industry change compares the cost of the post-policy basket at new and old prices. ",
+        "Group averages use post-policy shares. Negative harm indicates a benefit."
       )
     ),
     bslib::nav_panel(
       "Details",
       value = det,
       tableOutput(paste0("results_shareOut", suffix)),
-      tableOutput(paste0("results_detailed", suffix))
+      tableOutput(paste0("results_detailed", suffix)),
+      helpText(if (is_tariff) {
+        "Tariffs are shown as percentages of consumer price. An input of 0.25 appears as 25."
+      } else {
+        "Quotas are shown as percentages of current output. Inf means no limit."
+      })
     ),
     bslib::nav_panel(
       "Elasticities",
@@ -324,9 +339,10 @@ trade_results_tabs <- function(type) {
       tableOutput(paste0("results_diag_elast", suffix)),
       tableOutput(paste0("results_diagnostics", suffix)),
       htmlOutput(paste0("overIDText", suffix)),
+      equilibrium_panel(suffix),
       h4("Parameters"),
       verbatimTextOutput(paste0("parameters", suffix)),
-      helpText("See the", tags$a(href = "https://CRAN.R-project.org/package=antitrust", "antitrust"), "package vignette for more details about the parameters displayed here.")
+      helpText("See the", tags$a(href = "https://github.com/luciu5/trade/tree/master/vignettes", "trade"), "package vignette for more details about the parameters displayed here.")
     ),
     bslib::nav_panel("R Code", value = code, verbatimTextOutput(paste0("results_code", suffix))),
     bslib::nav_panel(
@@ -351,7 +367,7 @@ horizontal_merger_page <- function() {
       helpText(tags$ul(
         tags$li("Copy and paste or manually enter market data into the Inputs table."),
         tags$li("Click Simulate to simulate a merger between 'Firm1' and 'Firm2'."),
-        tags$li("See the", tags$a(href = "https://CRAN.R-project.org/package=antitrust", "antitrust"), "package vignette for more details about the models used.")
+        tags$li("See the", tags$a(href = "https://github.com/luciu5/antitrust/tree/master/vignettes", "antitrust"), "package vignette for more details about the models used.")
       )),
       hr(),
       radioButtons("calcElast", "Calibrate model parameters using:", choices = c("market elasticity and 1 or more margins", "2 or more margins")),
@@ -414,7 +430,7 @@ vertical_merger_page <- function() {
       helpText(tags$ul(
         tags$li("Copy and paste or manually enter market data into the Inputs table."),
         tags$li(htmlOutput("directionsVertical")),
-        tags$li("See the", tags$a(href = "https://CRAN.R-project.org/package=antitrust", "antitrust"), "package vignette for more details about the models used.")
+        tags$li("See the", tags$a(href = "https://github.com/luciu5/vertical/tree/main/vignettes", "vertical"), "package vignette for more details about the models used.")
       )),
       hr(),
       sliderInput("addRowsVertical", "Add rows to Inputs table:", value = 10, min = 5, max = 50, step = 5),
@@ -447,9 +463,9 @@ tariffs_page <- function() {
       helpText(tags$ul(
         tags$li("Copy and paste or manually enter market data into the Inputs table."),
         tags$li("Enter tariffs as fractions of consumer price, then click Simulate."),
-        tags$li("For a statutory tariff t measured against producer value, enter t / (1 + t): a 25% statutory tariff is 0.20 here."),
+        tags$li("Convert statutory duties once with trade::tariff_rate(t) or t / (1 + t). Enter 0.20 for a 25% statutory duty."),
         tags$li("The default example raises the consumer-price tariff fraction from 0.05 to 0.25 on products produced by 'Firm1' and 'Firm2'."),
-        tags$li("Products without current or new tariffs are assumed to be produced domestically. Otherwise, products are assumed to be produced abroad.")
+        tags$li("An asterisk marks a positive tariff in either period. The foreign and domestic groups reflect tariff exposure, which may differ from actual origin.")
       )),
       hr(),
       sliderInput("addRowsTariffs", "Add rows to Inputs table:", value = 10, min = 5, max = 50, step = 5),
@@ -511,8 +527,8 @@ quotas_page <- function() {
       helpText(tags$ul(
         tags$li("Copy and paste or manually enter market data into the Inputs table."),
         tags$li("Click Simulate to simulate a quota."),
-        tags$li("Default example simulates an increase in the quota from 100% of current output to 75% of current output on products produced by 'Firm1' and 'Firm2'."),
-        tags$li("Products without current or new quotas are assumed to be produced domestically. Otherwise, products are assumed to be produced abroad.")
+        tags$li("Enter quotas as fractions of current output. Blank cells or Inf mean unlimited output. The example caps Firm1 and Firm2 at 0.75 of current output, starting from no limit."),
+        tags$li("An asterisk marks a finite quota in either period, even if it never binds. The foreign and domestic groups reflect quota exposure, which may differ from actual origin.")
       )),
       hr(),
       sliderInput("addRowsQuota", "Add rows to Inputs table:", value = 10, min = 5, max = 50, step = 5),
@@ -545,13 +561,12 @@ introduction_page <- function() {
       h1(class = "ct-title", HTML("Welcome to the <em>competitiontoolbox</em> Shiny App")),
       h3("Overview"),
       p(
-        "The",
-        tags$a(href = "https://CRAN.R-project.org/package=competitiontoolbox", "competitiontoolbox", target = "_blank"),
-        "Shiny application is a browser-based user interface for functionality embedded in the",
-        tags$a(href = "https://CRAN.R-project.org/package=antitrust", "antitrust", target = "_blank"),
-        "and",
-        tags$a(href = "https://CRAN.R-project.org/package=trade", "trade", target = "_blank"),
-        "R packages."
+        "Use competitiontoolbox to run iovrse models in your browser. Simulate horizontal mergers with",
+        tags$a(href = "https://github.com/luciu5/antitrust", "antitrust"),
+        ", vertical mergers with",
+        tags$a(href = "https://github.com/luciu5/vertical", "vertical"),
+        "and tariffs or quotas with",
+        tags$a(href = "https://github.com/luciu5/trade", "trade"), "."
       ),
       tags$ul(
         tags$li("Simulate mergers, tariffs, and quotas under various specifications and market conditions."),
@@ -582,8 +597,8 @@ introduction_page <- function() {
           tags$li(tags$em("Summary"), ": summary statistics including HHI, surplus, and price changes."),
           tags$li(tags$em("Details"), ": product-level prices, shares, and cost reductions."),
           tags$li(tags$em("Elasticities"), ": elasticity and diversion matrices."),
-          tags$li(tags$em("Diagnostics"), ": fitted versus inputted values and model parameters."),
-          tags$li(tags$em("R Code"), ": reproducible R code for the selected simulation."),
+          tags$li(tags$em("Diagnostics"), ": calibration differences, equilibrium checks and model parameters."),
+          tags$li(tags$em("R Code"), ": copy the last successful run. Click Simulate again after edits."),
           tags$li(tags$em("Messages"), ": warnings and errors from the simulation.")
         )
       )
@@ -627,7 +642,7 @@ horizontal_numerical_page <- function() {
               tags$li(helpText("See ", tags$a(href = "https://www.researchgate.net/publication/330564982_Using_measures_of_competitive_harm_for_optimal_screening_of_horizontal_mergers", "Taragin and Loudermilk (2019)"), "for further details.")),
               output = tagList(
                 selectInput("outcomeSumATR", "Outcome to Report:", choices = c("Consumer Harm ($)", "Producer Benefit ($)", "Net Harm ($)", "Industry Price Change (%)", "Merging Party Price Change (%)")),
-                sliderInput("shareOutSumATR", "Restrict Market by Outside Share (%):", value = 30, min = 10, max = 60, step = 10)
+                sliderInput("shareOutSumATR", "Restrict Market by Outside Share (%):", value = 30, min = 20, max = 70, step = 10)
               )
             )
           ),
@@ -646,7 +661,7 @@ horizontal_numerical_page <- function() {
               output = tagList(
                 radioButtons("pooledIndATR", "Plot Display:", choices = c("Pooled", "By Demand Model"), selected = "Pooled"),
                 selectInput("indexIndATR", "Index:", choices = c("Firm Count", "HHI", "Delta HHI", "UPP", "CMCR", "Harm2nd")),
-                sliderInput("shareOutIndATR", "Restrict Market by Outside Share (%):", value = 30, min = 10, max = 60, step = 10)
+                sliderInput("shareOutIndATR", "Restrict Market by Outside Share (%):", value = 30, min = 20, max = 70, step = 10)
               )
             )
           ),
@@ -747,7 +762,9 @@ bslib::page_navbar(
     "Mergers",
     bslib::nav_panel("Horizontal", horizontal_merger_page()),
     bslib::nav_panel("Vertical", vertical_merger_page()),
-    bslib::nav_panel("Documentation", documentation_page("antitrust", "referenceATR"))
+    bslib::nav_panel("Documentation",
+      documentation_page("antitrust", "referenceATR"),
+      documentation_page("vertical", "referenceVertical"))
   ),
   bslib::nav_menu(
     "Trade",

@@ -1,3 +1,11 @@
+# Keep median and box lines equally thick across ggplot2 versions.
+simulation_boxplot <- function() {
+  if ("median.linewidth" %in% names(formals(ggplot2::geom_boxplot))) {
+    ggplot2::geom_boxplot(stat = "identity", linewidth = 0.75, median.linewidth = 0.75)
+  } else {
+    ggplot2::geom_boxplot(stat = "identity", lwd = 0.75, fatten = 1)
+  }
+}
 
 ## Creates the graph for the Summary tab of Numerical Simulations
 # Horizontal
@@ -6,27 +14,23 @@ output$plotSumATR <- renderPlot({
   if(grepl("%", input$outcomeSumATR)) ylimSumATR <- c(0,50)
   else{ylimSumATR <- c(0,350)}
 
-  ggplot(data = subset(sumboxdata, Outcome == input$outcomeSumATR & shareOutThresh == input$shareOutSumATR), aes(x=Model, ymin=low_wisk,lower=pct25,middle=pct50,upper=pct75,ymax=high_wisk))+
-    geom_boxplot(stat = "identity", lwd = 0.75, fatten = 1) +
-    coord_cartesian(ylim = ylimSumATR)+
-    theme_bw() + theme(plot.title = element_text(hjust = 0.5, size = 16, face = "bold"), axis.title = element_text(size = 13), axis.text.x = element_text(angle = 45, hjust = 1, size = 11, face = "bold")) +
-    ylab(input$outcomeSumATR) +
-    ggtitle(paste0(input$outcomeSumATR, ", Outside Share Less Than ", input$shareOutSumATR, "%"))
+  ggplot2::ggplot(data = subset(sumboxdata, Outcome == input$outcomeSumATR & shareOutThresh == input$shareOutSumATR), ggplot2::aes(x=Model, ymin=low_wisk,lower=pct25,middle=pct50,upper=pct75,ymax=high_wisk))+
+    simulation_boxplot() +
+    ggplot2::coord_cartesian(ylim = ylimSumATR)+
+    ggplot2::theme_bw() + ggplot2::theme(plot.title = ggplot2::element_text(hjust = 0.5, size = 16, face = "bold"), axis.title = ggplot2::element_text(size = 13), axis.text.x = ggplot2::element_text(angle = 45, hjust = 1, size = 11, face = "bold")) +
+    ggplot2::ylab(input$outcomeSumATR) +
+    ggplot2::ggtitle(paste0(input$outcomeSumATR, ", Outside Share Less Than ", input$shareOutSumATR, "%"))
 
 })
 
 # Tariffs
 output$plotSumTariffs <- renderPlot({
 
-  if(grepl("%", input$outcomeSumTariffs)) ylimSumTariffs <- c(0,50)
-  else{ylimSumTariffs <- c(0,350)}  # Set scale appropriately by inspection. However, some axes seem way off, so Charles will investigate more prior to making this change...
-
-  ggplot(data = subset(sumboxdata_trade, Outcome == input$outcomeSumTariffs & tariffThresh == input$tariffThreshSum), aes(x=Model, ymin=low_wisk,lower=pct25,middle=pct50,upper=pct75,ymax=high_wisk))+
-    geom_boxplot(stat = "identity", lwd = 0.75, fatten = 1) +
-    #coord_cartesian(ylim = ylimSumTariffs)+
-    theme_bw() + theme(plot.title = element_text(hjust = 0.5, size = 16, face = "bold"), axis.title = element_text(size = 13), axis.text.x = element_text(angle = 45, hjust = 1, size = 11, face = "bold")) +
-    ylab(input$outcomeSumTariffs) +
-    ggtitle(paste0(input$outcomeSumTariffs, ", Tariffs Less Than ", input$tariffThreshSum, "%"))
+  ggplot2::ggplot(data = subset(sumboxdata_trade, Outcome == input$outcomeSumTariffs & tariffThresh == input$tariffThreshSum), ggplot2::aes(x=Model, ymin=low_wisk,lower=pct25,middle=pct50,upper=pct75,ymax=high_wisk))+
+    simulation_boxplot() +
+    ggplot2::theme_bw() + ggplot2::theme(plot.title = ggplot2::element_text(hjust = 0.5, size = 16, face = "bold"), axis.title = ggplot2::element_text(size = 13), axis.text.x = ggplot2::element_text(angle = 45, hjust = 1, size = 11, face = "bold")) +
+    ggplot2::ylab(input$outcomeSumTariffs) +
+    ggplot2::ggtitle(paste0(input$outcomeSumTariffs, ", Tariffs Less Than ", input$tariffThreshSum, "%"))
 
 })
 
@@ -35,23 +39,25 @@ output$plotSumTariffs <- renderPlot({
 # Horizontal
 output$plotIndATR <- renderPlot({
 
-  plotInd <- ggplot(subset(indicboxdata, Cut_type == input$indexIndATR & Supply == "Pooled" & shareOutThresh == input$shareOutIndATR),
-                    aes(x=Cut_value,ymin=low_wisk,lower=pct25,middle=pct50,upper=pct75,ymax=high_wisk)) +
-    geom_boxplot(stat = "identity", lwd = 0.75, fatten = 1) +
-    coord_cartesian(ylim = c(0,30)) + theme_bw() +
-    xlab(input$indexIndATR) + ylab("Industry Price Change (%)") +
-    theme(plot.title = element_text(hjust = 0.5, size = 16, face = "bold"), axis.text.y = element_text(size=11), axis.title = element_text(size=13), axis.text.x = element_text(angle = 45,hjust = 1, size = 12)) +
-    geom_hline(yintercept=0, col = "#d95f02",linetype = "dashed") +
-    geom_hline(yintercept=c(1,5,10), linetype="dashed") +
-    scale_y_continuous(breaks = c(seq(from=0, to=30, by=10), 1, 5, 10)) +
-    ggtitle(paste0(input$indexIndATR,", Outside Share Less Than ",input$shareOutIndATR, "% (", input$pooledIndATR,")"))
+  pooled <- input$pooledIndATR == "Pooled"
+  data <- subset(indicboxdata, Cut_type == input$indexIndATR &
+                   shareOutThresh == input$shareOutIndATR & (Supply == "Pooled") == pooled)
+  plotInd <- ggplot2::ggplot(data,
+                    ggplot2::aes(x=Cut_value,ymin=low_wisk,lower=pct25,middle=pct50,upper=pct75,ymax=high_wisk)) +
+    simulation_boxplot() +
+    ggplot2::coord_cartesian(ylim = c(0,30)) + ggplot2::theme_bw() +
+    ggplot2::xlab(input$indexIndATR) + ggplot2::ylab("Industry Price Change (%)") +
+    ggplot2::theme(plot.title = ggplot2::element_text(hjust = 0.5, size = 16, face = "bold"), axis.text.y = ggplot2::element_text(size=11), axis.title = ggplot2::element_text(size=13), axis.text.x = ggplot2::element_text(angle = 45,hjust = 1, size = 12)) +
+    ggplot2::geom_hline(yintercept=0, col = "#d95f02",linetype = "dashed") +
+    ggplot2::geom_hline(yintercept=c(1,5,10), linetype="dashed") +
+    ggplot2::scale_y_continuous(breaks = c(seq(from=0, to=30, by=10), 1, 5, 10)) +
+    ggplot2::ggtitle(paste0(input$indexIndATR,", Outside Share Less Than ",input$shareOutIndATR, "% (", input$pooledIndATR,")"))
 
-  plot(plotInd)
-
-  if (input$pooledIndATR == "By Demand Model") {
-    plotInd %+% subset(indicboxdata, Cut_type == input$indexIndATR & shareOutThresh == input$shareOutIndATR & !Supply == "Pooled") +
-      facet_wrap(Supply~Demand,scales = "fixed",nrow=1) + theme(axis.text.y  = element_text(size=7))
+  if (!pooled) {
+    plotInd <- plotInd + ggplot2::facet_wrap(Supply ~ Demand, scales = "fixed", nrow = 1) +
+      ggplot2::theme(axis.text.y = ggplot2::element_text(size = 7))
   }
+  plotInd
 })
 
 
@@ -75,7 +81,7 @@ output$sumNumMergerTariffs <- renderUI({
 # Horizontal
 output$indicNumMergerATR <- renderUI({
   indicNumMerg <- prettyNum(indicboxmktCnt$Cnt[which(indicboxmktCnt$Cut_type == input$indexIndATR & indicboxmktCnt$shareOutThresh == input$shareOutIndATR )], big.mark=",")
-  HTML(paste("Examine the relationship between industry price changes and commmonly used merger indices from", prettyNum((indicNumMerg), big.mark=","), "simulated horizontal mergers."))
+  HTML(paste("Examine the relationship between industry price changes and commonly used merger indices from", prettyNum((indicNumMerg), big.mark=","), "simulated horizontal mergers."))
 })
 
 
@@ -99,14 +105,11 @@ output$capSumTariffs <- renderText({
 })
 
 captionSumTariffs <- reactive({
-  switch(input$outcomeSumTariffs, 'Domestic Firm Benefit' = "Domestic Firm Benefit Measured in ?",
-                                  'Domestic Firm Price Change' = "Domestic Firm Price Change Measured in ?",
-                                  'Foreign Firm Harm' = "Foreign Firm Harm Measured in ?",
-                                  'Foreign Firm Price Change' = "Foreign Firm Price Change Measured in ?",
-                                  'Industry Price Change' = "Industry Price Change Measured as a ?Percent Change from Pre-Merger Price?",
-                                  'Consumer Harm' = "Consumer Harm Measured in ?",
-                                  'Net Domestic Harm' = "Net Domestic Harm Measured in ?",
-                                  'Net Total Harm' = "Net Total Harm Measured in ?")
+  if (grepl("Price Change", input$outcomeSumTariffs, fixed = TRUE)) {
+    "The boxes compare price changes from the pre-tariff baseline across the stored simulations."
+  } else {
+    "The boxes compare simulated welfare changes on the scale of the stored study. Negative harm indicates a benefit."
+  }
 })
 
 
@@ -132,7 +135,7 @@ captionIndATR <- reactive({
          on industry-wide prices than markets with more firms.",
          'Party Gap' = "Difference in the Party Rank of the Merging Parties (Party Gap):  Presents Party Gap versus changes in industry-wide prices. As the merging parties grow closer in rank both the average price
          effects and the variance of the predicted price effects increase.",
-         'Harm2nd' = "2nd Harm: Coming Soon")
+         'Harm2nd' = "The boxes show industry price changes grouped by the Harm2nd screening measure.")
 
 })
 

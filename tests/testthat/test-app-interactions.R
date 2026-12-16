@@ -65,10 +65,18 @@ test_that("A: actual Shiny session routes pages and recovers from invalid edited
     expect_null(values$msg$error)
     expect_true(all(is.finite(antitrust::calcPrices(values$sim, preMerger = FALSE))))
     baseline <- antitrust::calcPrices(values$sim, preMerger = FALSE)
+    session$setInputs(inTabset = "codepanel")
+    saved <- output$results_code
+    expect_match(saved, "antitrust::calibrate_model", fixed = TRUE)
+    expect_silent(parse(text = saved))
     valid <- values$inputData
     invalid <- valid; invalid[[grep("^Prices", names(invalid))]][1L] <- -1
     values$inputData <- invalid
+    session$flushReact()
+    expect_identical(output$results_code, saved)
     session$setInputs(simulate = 2L)
+    expect_null(values$code)
+    expect_null(values$checks)
     expect_null(values$sim)
     expect_true(length(values$msg$error) > 0L)
     session$setInputs(inTabset = "msgpanel")
@@ -90,5 +98,122 @@ test_that("A: actual Shiny session routes pages and recovers from invalid edited
     # No-vignette development installs should present an explicit message;
     # complete builds should link the current Workflow rather than old Reference.
     expect_match(output$referenceATR$html, "Workflow|iframe")
+    expect_match(output$referenceVertical$html, "linked-supply-chain-merger|iframe")
+    expect_match(output$referenceTrade$html, "Reference|iframe")
+    expect_match(output$equilibriumVertical, "stationarity")
+    session$setInputs(mergerTypeVertical = "Downstream")
+    session$setInputs(simulateVertical = 2L)
+    expect_null(valuesVertical$msg$error)
+    simulated <- model_result_inputs(valuesVertical$sim)
+    expect_equal(simulated$ownerPostUp, c("U1", "U2", "U1", "U2"))
+    expect_equal(simulated$ownerPostDown, rep("D1", 4))
+    expect_equal(simulated$ownerPostUp, valuesVertical$inputData$ownerPostUp[1:4])
+    valuesVertical$inputData$Name[1] <- "Edited"
+    session$setInputs(menu = "Horizontal")
+    session$setInputs(menu = "Vertical", addRowsVertical = 15L)
+    expect_equal(nrow(valuesVertical$inputData), 15L)
+    expect_identical(valuesVertical$inputData$Name[1], "Edited")
+    session$setInputs(outcomeSumTariffs = "Industry Price Change", tariffThreshSum = 20L)
+    expect_true(nzchar(output$plotSumTariffs$src))
+    # Both limits on the horizontal sliders must have stored observations.
+    for (threshold in c(20L, 70L)) {
+      session$setInputs(outcomeSumATR = "Industry Price Change (%)",
+                        shareOutSumATR = threshold, shareOutIndATR = threshold,
+                        indexIndATR = "HHI", pooledIndATR = "By Demand Model")
+      expect_true(nzchar(output$plotIndATR$src))
+      expect_true(nzchar(output$plotSumATR$src))
+      expect_match(output$indicNumMergerATR$html, "[1-9]")
+    }
   })
+})
+
+test_that("all 34 displayed R scripts replay the simulated market in clean R", {
+  skip_if_not(ct_extended_tier(), "set COMPETITIONTOOLBOX_TEST_TIER=EXTENDED or NIGHTLY")
+  ct_require_stack()
+  app_dir <- dirname(ct_app_file("server.R"))
+  directory <- tempfile("ct-replay-")
+  dir.create(directory)
+  on.exit(unlink(directory, recursive = TRUE), add = TRUE)
+
+  shiny::testServer(shiny::shinyAppDir(normalizePath(app_dir)), {
+    session$setInputs(menu = "Horizontal", supply = "Bertrand", supplyTariffs = "Bertrand",
+      supplyQuota = "Bertrand", supplyVertical = "Bertrand", demand1 = "logit",
+      demandTariffs1 = "logit", demandQuota1 = "logit", demandVertical1 = "logit",
+      calcElast = "market elasticity and 1 or more margins", enterElast = -1,
+      calcElastTariffs = "market elasticity AND 1 or more margins", enterElastTariffs = -1,
+      calcElastQuota = "market elasticity and 1 or more margins", enterElastQuota = -1,
+      addRowsTariffs = 10L, addRowsQuota = 10L, addRowsVertical = 10L,
+      mergerTypeVertical = "Upstream", simulate = 0L, simulateVertical = 0L,
+      simulateTariffs = 0L, simulateQuota = 0L, inTabset = "respanel",
+      inTabsetVertical = "respanelVertical", inTabsetTariffs = "respanelTariffs",
+      inTabsetQuota = "respanelQuota")
+    registry <- model_registry()
+    for (i in seq_len(nrow(registry))) {
+      row <- registry[i, ]
+      page <- row$page
+      suffix <- switch(page, Horizontal = "", Quotas = "Quota", page)
+      state <- switch(page, Horizontal = values, Vertical = valuesVertical,
+                      Tariffs = valuesTariffs, Quotas = valuesQuota)
+      index <- switch(page,
+        Horizontal = match(row$supply, c("Bertrand", "2nd Score Auction", "Cournot")),
+        Vertical = match(row$supply, c("Bertrand", "2nd Score Auction")),
+        Tariffs = match(row$supply, c("Bertrand", "Cournot", "Monopolistic Competition")),
+        Quotas = 1L)
+      if (page != "Vertical") index <- 2 * index - 1 + (row$calibration == "unknown")
+      controls <- list(menu = page)
+      controls[[paste0("supply", suffix)]] <- row$supply
+      controls[[paste0("demand", suffix, index)]] <- row$demand_label
+      if (page != "Vertical") {
+        controls[[paste0("calcElast", suffix)]] <- if (row$calibration == "known") {
+          "market elasticity and 1 or more margins"
+        } else "2 or more margins"
+      }
+      controls[[paste0("simulate", suffix)]] <- i
+      ct_with_seed(260911L, function() do.call(session$setInputs, controls))
+      expect_null(state$msg$error, info = paste("row", i))
+      if (is.null(state$sim)) next
+      set_tab <- function(panel) {
+        args <- setNames(list(paste0(panel, suffix)), paste0("inTabset", suffix))
+        do.call(session$setInputs, args)
+      }
+      set_tab("respanel")
+      expect_match(output[[paste0("results", suffix)]], "Price Change", info = paste("row", i))
+      set_tab("detpanel")
+      expect_match(output[[paste0("results_detailed", suffix)]], "Prod1", info = paste("row", i))
+      set_tab("diagpanel")
+      expect_match(output[[paste0("equilibrium", suffix)]], "status")
+      expect_match(output[[paste0("results_diagnostics", suffix)]], "Change")
+      set_tab("codepanel")
+      program <- output[[paste0("results_code", suffix)]]
+      expect_silent(parse(text = program))
+      expect_match(program, "::calibrate_model", fixed = TRUE)
+      expect_match(program, "::counterfactual(", fixed = TRUE)
+      expect_match(program, "::checkEquilibrium(", fixed = TRUE)
+      package <- row$upstream_package
+      expected <- list(checks = equilibrium_checks(state$sim))
+      for (method in c("calcPrices", "calcShares", "calcMargins", "calcQuantities")) {
+        expected[[method]] <- getExportedValue(package, method)(state$sim, preMerger = FALSE)
+      }
+      saveRDS(expected, file.path(directory, paste0(i, ".rds")))
+      writeLines(c("set.seed(260911L)", program,
+        if (page == "Vertical") "simres <- simres_vert",
+        sprintf("expected <- readRDS('%d.rds')", i),
+        "stopifnot(isTRUE(all.equal(checks, expected$checks, tolerance = 1e-7)))",
+        "for (method in setdiff(names(expected), 'checks')) {",
+        sprintf("  actual <- getExportedValue('%s', method)(simres, preMerger = FALSE)", package),
+        "  stopifnot(isTRUE(all.equal(actual, expected[[method]], tolerance = 1e-7)))",
+        "}"), file.path(directory, paste0(i, ".R")))
+    }
+  })
+
+  driver <- file.path(directory, "replay.R")
+  writeLines(c(paste0("setwd(", encodeString(directory, quote = '"'), ")"),
+    "for (i in 1:34) {",
+    "  message('Replaying row ', i)",
+    "  sys.source(paste0(i, '.R'), envir = new.env(parent = globalenv()))",
+    "}"), driver)
+  log <- file.path(directory, "replay.log")
+  status <- system2(file.path(R.home("bin"), "Rscript"),
+                    c("--vanilla", shQuote(driver)), stdout = log, stderr = log)
+  expect_equal(status, 0L, info = paste(tail(readLines(log), 25L), collapse = "\n"))
 })

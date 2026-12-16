@@ -11,8 +11,8 @@ A data frame with 162 rows and 10 variables
   \item{Model}{Cournot:Linear, Bertrand:CES, Bertrand:Logit, Auction2nd:Logit, Bargaining:Logit, Monopolistic Competition:CES, Monopolistic Competition:Logit}
   \item{Outcome}{Consumer Harm, Domestic Firm Benefit, Foreign Firm Harm, Industry Price Change, Net Domestic Harm, Net Total Harm, Domestic Firm Price Change, Foreign Firm Price Change}
   \item{Supply}{Cournot, Bertrand, Auction2nd, Bargaining, Monopolistic Competition}
-  \item{high_wisk}{maximum}
-  \item{low_wisk}{minimum}
+  \item{high_wisk}{upper boxplot whisker}
+  \item{low_wisk}{lower boxplot whisker}
   \item{pct25}{25th percentile boxplot line}
   \item{pct50}{50th percentile boxplot line}
   \item{pct75}{75th percentile boxplot line}

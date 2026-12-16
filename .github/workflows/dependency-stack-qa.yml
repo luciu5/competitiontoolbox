@@ -399,6 +399,9 @@ jobs:
           cat(paste(internal, collapse = ", "), "\n")
           RSCRIPT
 
+      - name: Set up Pandoc for R Markdown vignettes
+        uses: r-lib/actions/setup-pandoc@v2
+
       - name: Install dependency stack in order
         shell: bash
         run: |
@@ -421,9 +424,25 @@ jobs:
           install_source trade "$TRADE_SRC"
           install_source vertical "$VERTICAL_SRC"
 
-          # Install the toolbox itself last from the checked-out candidate.
+          # Build and install the same candidate archive used by all check tiers.
+          mkdir -p "$BUILD_ROOT/toolbox"
+          (
+            cd "$BUILD_ROOT/toolbox"
+            R CMD build --keep-empty-dirs --no-manual "$GITHUB_WORKSPACE"
+          ) 2>&1 | tee "$LOG_ROOT/competitiontoolbox-build.log"
+
+          toolbox_tarball="$(find "$BUILD_ROOT/toolbox" -maxdepth 1 -type f \
+            -name 'competitiontoolbox_*.tar.gz' -print -quit)"
+          test -n "$toolbox_tarball"
+          tar -tzf "$toolbox_tarball" > "$LOG_ROOT/competitiontoolbox-archive.txt"
+          if ! grep -Fxq 'competitiontoolbox/inst/doc/gui-to-r-merger.html' "$LOG_ROOT/competitiontoolbox-archive.txt"; then
+            echo "The toolbox source archive is missing the rendered GUI vignette." >&2
+            exit 1
+          fi
+          echo "TOOLBOX_TARBALL=$toolbox_tarball" >> "$GITHUB_ENV"
+
           R CMD INSTALL --clean --no-multiarch \
-            --library="$R_LIBS_USER" "$GITHUB_WORKSPACE" \
+            --library="$R_LIBS_USER" "$toolbox_tarball" \
             2>&1 | tee -a "$LOG_ROOT/install-competitiontoolbox.log"
 
           {
@@ -443,29 +462,19 @@ jobs:
             actual <- unname(as.character(utils::packageVersion(packages[[i]])))
             if (!identical(actual, expected)) stop(packages[[i]], " installed version ", actual, " differs from selected source ", expected)
           }
-          stopifnot(utils::packageVersion("antitrust") >= "0.99.43",
-                    utils::packageVersion("coordination") >= "0.1.0",
-                    utils::packageVersion("trade") >= "0.9.0",
+          for (pkg in packages[1:4]) stopifnot("calibrate_model" %in% getNamespaceExports(pkg))
+          stopifnot(utils::packageVersion("antitrust") >= "1.0.1",
+                    utils::packageVersion("coordination") >= "0.1.1",
+                    utils::packageVersion("trade") >= "0.9.1",
                     utils::packageVersion("vertical") >= "0.3.0")
           RSCRIPT
           fi
 
-      - name: Build and run toolbox FAST checks
+      - name: Run toolbox FAST checks
         shell: bash
         run: |
           set -euo pipefail
-          mkdir -p "$BUILD_ROOT/toolbox" "$BUILD_ROOT/check"
-
-          build_options=(--keep-empty-dirs --no-manual --no-build-vignettes)
-          (
-            cd "$BUILD_ROOT/toolbox"
-            R CMD build "${build_options[@]}" "$GITHUB_WORKSPACE"
-          ) 2>&1 | tee "$LOG_ROOT/competitiontoolbox-build.log"
-
-          toolbox_tarball="$(find "$BUILD_ROOT/toolbox" -maxdepth 1 -type f \
-            -name 'competitiontoolbox_*.tar.gz' -print -quit)"
-          test -n "$toolbox_tarball"
-          echo "TOOLBOX_TARBALL=$toolbox_tarball" >> "$GITHUB_ENV"
+          mkdir -p "$BUILD_ROOT/check"
 
           # R CMD check runs the ordinary unit and high-value integration
           # tests in tests/testthat as part of its standard test phase.
@@ -473,8 +482,8 @@ jobs:
           R CMD check \
             --library="$R_LIBS_USER" \
             --output="$BUILD_ROOT/check" \
-            --no-manual --no-vignettes --no-build-vignettes \
-            "$toolbox_tarball" \
+            --no-manual \
+            "$TOOLBOX_TARBALL" \
             2>&1 | tee "$LOG_ROOT/competitiontoolbox-check-fast.log" || check_status=$?
           # R CMD check only prints the final few test lines. Retain complete
           # test failures so an initial route error is visible before cascades.
@@ -490,10 +499,6 @@ jobs:
           # so failures retain testthat context in the CI log.
           Rscript -e 'library(competitiontoolbox); testthat::test_dir("tests/testthat", reporter = "summary", stop_on_failure = TRUE)' \
             2>&1 | tee "$LOG_ROOT/competitiontoolbox-testthat-fast.log"
-
-      - name: Set up Pandoc for R Markdown vignettes
-        if: env.TEST_TIER == 'EXTENDED' || env.TEST_TIER == 'NIGHTLY'
-        uses: r-lib/actions/setup-pandoc@v2
 
       - name: Set up TinyTeX for --as-cran manuals
         if: env.TEST_TIER == 'NIGHTLY'

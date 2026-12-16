@@ -1,94 +1,127 @@
+# Most horizontal models report concentration, a Paasche price change and
+# welfare directly. These two cases need a different public report.
+price_free_market <- function(details) {
+  parties <- details$isParty == "*"
+  weighted_change <- function(rows) {
+    if (!any(rows)) return(NA_real_)
+    stats::weighted.mean(details$priceDelta[rows], details$sharesPost[rows], na.rm = TRUE)
+  }
+  data.frame(
+    "Industry Price Change (%)" = weighted_change(rep(TRUE, nrow(details))),
+    "Merging Party Price Change (%)" = weighted_change(parties),
+    check.names = FALSE
+  )
+}
 
-mergersSummary <- function(res){
-  #a function to generate summary stats for results tab
+cournot_market <- function(sim, market) {
+  # A homogeneous market has one price. The upstream market table reports
+  # that price and aggregate quantities, with welfare available separately.
+  harm <- antitrust::CV(sim)
+  benefit <- sum(antitrust::calcProducerSurplus(sim, preMerger = FALSE) -
+                 antitrust::calcProducerSurplus(sim, preMerger = TRUE))
+  data.frame(
+    "Industry Price Change (%)" = market$priceDelta,
+    "Compensating Marginal Cost Reduction (%)" = as.numeric(antitrust::cmcr(sim)),
+    "Consumer Harm ($)" = harm,
+    "Producer Benefit ($)" = benefit,
+    "Difference ($)" = harm - benefit,
+    check.names = FALSE
+  )
+}
 
-  isCournot <- model_is_cournot(res)
-  isAuction <- model_is_auction(res)
-  isRevDemand <- model_uses_revenue_shares(res)
-
+mergersSummary <- function(res) {
   inputs <- model_result_inputs(res)
-  spec <- model_result_spec(res)
-  missPrices <- anyNA(inputs$Prices)
+  homogeneous <- model_is_cournot(res) &&
+    model_result_spec(res)$demand_id %in% c("linear", "loglin")
+  revenue <- model_uses_revenue_shares(res) && anyNA(inputs$Prices)
+  levels <- model_is_auction(res) && anyNA(inputs$Prices)
 
-  inLevels <- FALSE
-
-  if(isAuction && missPrices){inLevels = TRUE}
-
-  if(isCournot){
-
-    capture.output(s <- antitrust::summary(res, market = FALSE))
-
-    ## Homogeneous-product Cournot summaries report plant quantities, whereas
-    ## differentiated Logit-Cournot summaries report product shares.  Retain
-    ## the historical share-weighting used below from the public summary.
-    if ("quantityPost" %in% names(s)) {
-      totQuantPost <- sum(s$quantityPost, na.rm = TRUE)
-      s$sharesPost <- s$quantityPost / totQuantPost * 100
-    }
-
-  }
-
-  else{
-    capture.output(s <- antitrust::summary(res, revenue = isRevDemand & missPrices,levels = inLevels))
-
-  }
-
-  isparty <- s$isParty == "*"
-
-  thispsdelta <- thiscmcr <- thiscv <- NA
-
-  try(thiscmcr <- antitrust::cmcr(res), silent=TRUE)
-  try(thiscv <- antitrust::CV(res),silent = TRUE)
-
-  try(thispsdelta  <- sum(antitrust::calcProducerSurplus(res,preMerger=FALSE) - antitrust::calcProducerSurplus(res,preMerger=TRUE)),silent=TRUE)
-
-  partyshare <- s$sharesPost[isparty]
-
-  ## Concentration screens use the same pre-merger shares for both ownership
-  ## states.  This preserves the legacy summary's merger-index convention
-  ## while obtaining shares and ownership through public data/API surfaces.
-  theseshares <- if (isCournot &&
-                     spec$demand_id %in% c("linear", "loglin")) {
-    inputs$Output / sum(inputs$Output, na.rm = TRUE)
+  if (revenue) {
+    capture.output(details <- antitrust::summary(
+      res, revenue = TRUE, levels = FALSE, market = FALSE, insideOnly = TRUE
+    ))
+    market <- price_free_market(details)
   } else {
-    antitrust::calcShares(
-      res, preMerger = TRUE, revenue = isRevDemand & missPrices
-    )
+    capture.output(market <- antitrust::summary(
+      res, revenue = FALSE, levels = levels, market = TRUE
+    ))
+    if (homogeneous) market <- cournot_market(res, market)
+    # Price-free auctions report dollars per unit. The summary method
+    # applies percentage scaling to these two columns even in levels mode.
+    if (levels) {
+      market[["Industry Price Change ($/unit)"]] <-
+        antitrust::calcPriceDelta(res, levels = TRUE, market = TRUE)
+      market[["Merging Party Price Change ($/unit)"]] <-
+        antitrust::calcPriceDelta(res, levels = TRUE, party = TRUE)
+    }
   }
-  theseshares <- theseshares / sum(theseshares, na.rm = TRUE)
-  owner_pre <- inputs[["Pre-merger\n Owner"]]
-  owner_post <- inputs[["Post-merger\n Owner"]]
 
-  result <- with(s, data.frame(
-    'Pre-Merger HHI' = as.integer(antitrust::HHI(
-      theseshares, owner = owner_pre
-    )),
-    'HHI Change' = as.integer(antitrust::HHI(
-      theseshares, owner = owner_post
-    ) - antitrust::HHI(theseshares, owner = owner_pre)),
-    'Industry Price Change (%)' = sum(priceDelta * sharesPost/100,na.rm=TRUE),
-    'Merging Party Price Change (%)'= sum(priceDelta[isparty] * partyshare, na.rm=TRUE) / sum(partyshare),
-    'Compensating Marginal Cost Reduction (%)' = ifelse(isCournot, thiscmcr, sum(thiscmcr * partyshare) / sum(partyshare)),
-    'Consumer Harm ($)' = thiscv,
-    'Producer Benefit ($)' = thispsdelta,
-    'Difference ($)'= thiscv - thispsdelta,
+  # Use the same baseline shares under both ownership structures. Round
+  # once, after differencing, so floating-point noise cannot drop a point.
+  shares <- if (homogeneous) inputs$Output else {
+    antitrust::calcShares(res, preMerger = TRUE, revenue = revenue)
+  }
+  shares <- shares / sum(shares, na.rm = TRUE)
+  pre <- antitrust::HHI(shares, owner = inputs[["Pre-merger\n Owner"]])
+  post <- antitrust::HHI(shares, owner = inputs[["Post-merger\n Owner"]])
+  market[["HHI Change"]] <- NULL
+  result <- data.frame("Pre-Merger HHI" = round(pre), "HHI Change" = round(post - pre),
+                       market, check.names = FALSE, row.names = NULL)
+  result <- result[, !vapply(result, function(x) all(is.na(x)), logical(1)), drop = FALSE]
+  dollars <- endsWith(names(result), "($)")
+  if (!any(dollars)) return(result)
 
-    #'Estimated Market Elasticity' = thiselast,
-    check.names=FALSE
+  total <- antitrust::calcRevenues(res, preMerger = FALSE, market = TRUE)
+  if (!is.finite(total) || total == 0) return(result)
+  percentages <- result[1, dollars, drop = FALSE] * 100 / total
+  result[2, ] <- NA_real_
+  for (field in names(percentages)) {
+    result[[field]] <- c(sprintf("%.1f", result[[field]][1]),
+                         sprintf("(%.1f%%)", percentages[[field]]))
+  }
+  result
+}
+
+merger_details <- function(sim) {
+  missing <- anyNA(model_result_inputs(sim)$Prices)
+  levels <- model_is_auction(sim) && missing
+  capture.output(details <- antitrust::summary(
+    sim, revenue = model_uses_revenue_shares(sim) && missing,
+    market = FALSE, levels = levels, insideOnly = TRUE
   ))
-
-  ## Append parenthetical with % of post-merger revenues
-  result <- rbind(result,result)
-  result[2, !grepl("\\$",colnames(result))] <- NA
-  result[,-(1:2)] <- round(result[,-(1:2)],digits = 1)
-  result[2,grepl("\\$",colnames(result))] <- paste0("(",round(result[2 , grepl("\\$",colnames(result))]*100 / antitrust::calcRevenues(res, preMerger = FALSE, market=TRUE), digits = 1), "%)")
-
-
-  if(inLevels){
-    colnames(result) <- gsub('(?<=Price Change\\s)\\(%\\)',"($/unit)",colnames(result), perl=TRUE)
+  if ("plant" %in% names(details)) {
+    return(data.frame(
+      "Merging Party" = details$isParty, Name = details$plant,
+      "Pre-Merger Price" = details$pricePre, "Post-Merger Price" = details$pricePost,
+      "Price Change (%)" = details$priceDelta,
+      "Pre-Merger Quantity" = details$quantityPre, "Post-Merger Quantity" = details$quantityPost,
+      "Output Change (%)" = details$outDelta, check.names = FALSE
+    ))
   }
-
-  if(all(is.na(result[,"Compensating Marginal Cost Reduction (%)"]))) result[,"Compensating Marginal Cost Reduction (%)"] <- NULL
-
-  return(result)
+  result <- data.frame(
+    "Merging Party" = details$isParty, Name = rownames(details),
+    "Pre-Merger Price" = details$pricePre, "Post-Merger Price" = details$pricePost,
+    "Price Change (%)" = details$priceDelta,
+    "Pre-Merger Share (%)" = details$sharesPre, "Post-Merger Share (%)" = details$sharesPost,
+    "Share Change (%)" = details$outputDelta, check.names = FALSE
+  )
+  if (levels) {
+    names(result)[5] <- "Price Change ($/unit)"
+    names(result)[8] <- "Share Change (percentage points)"
+  }
+  parties <- details$isParty == "*"
+  if (any(parties)) {
+    reduction <- tryCatch(antitrust::cmcr(sim, levels = levels), error = function(e) {
+      warning("Compensating marginal cost reduction unavailable. ", conditionMessage(e),
+              call. = FALSE)
+      NULL
+    })
+    if (length(reduction) == sum(parties) && !all(is.na(reduction))) {
+      label <- if (levels) "Compensating Marginal Cost Reduction ($/unit)" else
+        "Compensating Marginal Cost Reduction (%)"
+      result[[label]] <- NA_real_
+      result[[label]][parties] <- reduction
+    }
+  }
+  result
 }

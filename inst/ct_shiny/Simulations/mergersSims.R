@@ -46,7 +46,7 @@ run_horizontal_model <- function(spec, indata, params = list()) {
   include_mkt_elast <- known_elast || identical(spec$conduct, "cournot")
 
   fit_args <- list(
-    demand = spec$upstream_spec,
+    spec = spec$upstream_spec,
     prices = prices,
     shares = shares_quantity,
     margins = margins,
@@ -76,12 +76,9 @@ run_horizontal_model <- function(spec, indata, params = list()) {
     fit_args$shares <- shares_quantity
   }
 
-  fit <- do.call(antitrust::calibrate, fit_args)
-  result <- antitrust::simulate(
-    fit,
-    ownerPost = owner_post,
-    mcDelta = as.numeric(indata$mcDelta)
-  )
+  fit <- do.call(antitrust::calibrate_model, fit_args)
+  change <- antitrust::counterfactual(ownership = owner_post, costs = as.numeric(indata$mcDelta))
+  result <- antitrust::simulate(fit, change)
   list(
     fit = fit, result = result,
     simulation_api = "antitrust::simulate"
@@ -94,8 +91,8 @@ run_vertical_model <- function(spec, indata, params = list()) {
   owner_pre_up <- as.character(indata$ownerPreUp)
   owner_post_up <- as.character(indata$ownerPostUp)
 
-  fit <- do.call(vertical::calibrate, list(
-    demand = spec$upstream_spec,
+  fit <- do.call(vertical::calibrate_model, list(
+    spec = spec$upstream_spec,
     prices = as.numeric(indata$pricesDown),
     shares = as.numeric(indata$sharesDown),
     margins = as.numeric(indata$marginsDown),
@@ -107,10 +104,8 @@ run_vertical_model <- function(spec, indata, params = list()) {
     labels = as.character(indata$Name)
   ))
 
-  result <- vertical::simulate(
-    fit,
-    ownerPost = list(up = owner_post_up, down = owner_post_down)
-  )
+  change <- vertical::counterfactual(ownership = list(up = owner_post_up, down = owner_post_down))
+  result <- vertical::simulate(fit, change)
   list(
     fit = fit, result = result,
     simulation_api = "vertical::simulate"

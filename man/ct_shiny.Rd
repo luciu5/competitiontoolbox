@@ -19,14 +19,18 @@ and simulate the effects of horizontal mergers under different competitive regim
 \code{antitrust} package. The \code{vertical} package owns the vertical merger workflow, including
 its model calibration and simulation.
 
-Copy the R Code tab to a local script to reproduce a scenario outside the app.
+The iovrse development packages must provide \code{calibrate_model()}.
+Inspect Messages and Diagnostics for warnings and equilibrium checks.
+Copy the R Code tab to reproduce the last simulation in a fresh R session.
 See \code{vignette("gui-to-r-merger", package = "competitiontoolbox")}
 for a complete walkthrough.
+
+Paulette Wolak contributed to the interface.
 }
 \examples{
 if(interactive()){ct_shiny()}
 
 }
 \author{
-Charles Taragin, Paulette Wolak
+Charles Taragin
 }

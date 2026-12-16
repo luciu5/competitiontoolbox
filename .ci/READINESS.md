@@ -18,7 +18,8 @@ provide no browser evidence. Warnings remain visible; finite solver output
 alone does not certify an equilibrium. The core and extended economic tests
 provide the separate numerical/economic checks.
 
-Reference panels use antitrust's current `Workflow` vignette and trade's
+Reference panels use antitrust's `Workflow`, vertical's
+`linked-supply-chain-merger` and trade's
 `Reference`. Installed HTML is served through the application's resource path,
 so a remote visitor does not receive a server-local dynamic-help address.
 Development installs without vignettes show an explicit unavailable message and

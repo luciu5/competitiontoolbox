@@ -48,6 +48,11 @@ for (pkg in packages) {
   if (status != 0) stop("Vignette source-package build failed: ", pkg, "; see ", build_dir)
   tarball <- file.path(build_dir, paste0(pkg, "_", dcf[1, "Version"], ".tar.gz"))
   if (!file.exists(tarball)) stop("Expected current source bundle in ", build_dir)
+  vignettes <- tools::pkgVignettes(dir = source)$names
+  expected <- paste0(pkg, "/inst/doc/", vignettes, ".html")
+  missing <- setdiff(expected, utils::untar(tarball, list = TRUE))
+  if (length(missing)) stop("Rendered vignettes missing from ", tarball, ": ",
+                            paste(basename(missing), collapse = ", "))
   if (do_check) {
     # Economic suites run in existing QA jobs. This checks documentation,
     # package structure, examples, and installed vignette discovery.

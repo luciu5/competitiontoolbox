@@ -188,3 +188,52 @@ test_that("vertical routes preserve custom upstream and downstream ownership tra
     }
   }
 })
+
+test_that("trade calibration gaps compare the displayed inputs and fitted values", {
+  ct_load_core(include_templates = TRUE)
+  data <- ct_default_inputs("Tariffs")
+  data[[grep("^Prices", names(data))]][1:4] <- c(12, 11, 10, 9)
+  for (demand in c("ces", "aids")) {
+    result <- ct_app_env$tradeSims("Bertrand", demand, data, -1, "Tariffs")
+    ct_app_env$valuesTariffs <- list(inputData = data)
+    ct_app_env$input <- list(enterElastTariffs = -1)
+    ct_app_env$supply <- function() "Bertrand"
+    ct_app_env$demand <- function() demand
+    replay <- new.env(parent = globalenv())
+    capture.output(eval(parse(text = ct_app_env$tradeTemplateCode("Tariffs")), replay))
+    gaps <- ct_app_env$tradeDiag(result)
+    elasticity <- ct_app_env$tradeDiag(result, mktElast = TRUE)
+    expect_equal(replay$diagnostics$products, gaps, tolerance = 1e-7)
+    expect_equal(replay$diagnostics$market, elasticity, tolerance = 1e-7)
+    expect_equal(gaps[["Share Change (%)"]],
+                 100 * (1 - gaps[["Inputted Shares (%)"]] / gaps[["Fitted Shares (%)"]]))
+    expect_equal(elasticity[["Elasticity Change (%)"]],
+                 100 * (1 - elasticity[[1]] / elasticity[[2]]))
+  }
+})
+
+test_that("horizontal reports use the public price index and auction dollar units", {
+  ct_load_core(include_templates = TRUE)
+  data <- ct_default_inputs("Horizontal")
+  prices <- grep("^Prices", names(data))
+  data[[prices]][1:4] <- c(12, 11, 10, 9)
+  res <- ct_app_env$mergersSims("Bertrand", "logit", data, -1)
+  market <- ct_app_env$mergersSummary(res)
+  expect_equal(market[["Industry Price Change (%)"]][1],
+               100 * antitrust::calcPriceDelta(res, market = TRUE, index = "paasche"))
+  expect_equal(market[["HHI Change"]][1], 2400)
+  data[[prices]][1:4] <- c(10, NA, NA, NA)
+  res <- ct_app_env$mergersSims("2nd Score Auction", "logit (unknown elasticity)", data, -1)
+  ct_app_env$values <- list(inputData = data)
+  ct_app_env$supply <- function() "2nd Score Auction"
+  ct_app_env$demand <- function() "logit (unknown elasticity)"
+  ct_app_env$input <- list(enterElast = -1)
+  replay <- new.env(parent = globalenv())
+  capture.output(eval(parse(text = ct_app_env$mergersTemplateCode("Horizontal")), replay))
+  for (table in list(ct_app_env$mergersSummary(res), replay$market_summary)) {
+    expect_equal(table[["Industry Price Change ($/unit)"]][1],
+                 antitrust::calcPriceDelta(res, levels = TRUE, market = TRUE))
+    expect_equal(table[["Merging Party Price Change ($/unit)"]][1],
+                 antitrust::calcPriceDelta(res, levels = TRUE, party = TRUE))
+  }
+})

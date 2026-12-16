@@ -33,25 +33,10 @@ ct_source_app <- function(...) {
 }
 
 ct_require_stack <- function() {
-  testthat::skip_if_not_installed("antitrust")
-  testthat::skip_if_not_installed("trade")
-  testthat::skip_if_not_installed("vertical")
-
-  ## These are the public lifecycle APIs used by the refactored routes.  An
-  ## older user library may contain the legacy packages but not the lifecycle
-  ## release required by this package's DESCRIPTION.
   for (pkg in c("antitrust", "trade", "vertical")) {
-    if (pkg == "antitrust" && utils::packageVersion(pkg) < "0.99.43") {
-      testthat::skip("antitrust >= 0.99.43 is required for lifecycle tests")
-    }
-    if (pkg == "trade" && utils::packageVersion(pkg) < "0.9.0") {
-      testthat::skip("trade >= 0.9.0 is required for lifecycle tests")
-    }
-    if (pkg == "vertical" && utils::packageVersion(pkg) < "0.3.0") {
-      testthat::skip("vertical >= 0.3.0 is required for lifecycle tests")
-    }
+    if (!"calibrate_model" %in% getNamespaceExports(pkg))
+      stop("Refresh ", pkg, " with the iovrse development installer.")
   }
-
 }
 
 ct_load_core <- function(include_templates = FALSE) {

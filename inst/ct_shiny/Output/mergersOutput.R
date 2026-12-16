@@ -27,18 +27,7 @@ output$hot <- renderRHandsontable({
 # Vertical
 output$hotVertical <- renderRHandsontable({
 
-  #inputData <- valuesVertical[["inputData"]]
-
-  if (input$mergerTypeVertical == "Upstream"){
-    inputData <- mergersInputs(nrow = input$addRowsVertical, type = "Vertical", typeVertical = "Upstream")
-  }
-  if (input$mergerTypeVertical == "Downstream"){
-    inputData <- mergersInputs(nrow = input$addRowsVertical, type = "Vertical", typeVertical = "Downstream")
-  }
-  if (input$mergerTypeVertical == "Vertical"){
-    inputData <- mergersInputs(nrow = input$addRowsVertical, type = "Vertical", typeVertical = "Vertical")
-  }
-
+  inputData <- valuesVertical$inputData
   missPricesDown <- isTRUE(any(is.na(inputData$pricesDown[!is.na(inputData$sharesDown)])))
   missPricesUp <- isTRUE(any(is.na(inputData$pricesUp[!is.na(inputData$sharesDown)])))
 
@@ -64,8 +53,8 @@ output$results <-
 
     if(input$inTabset != "respanel" || input$simulate == 0 || is.null(values[["sim"]])){return()}
 
-    #inputData <- values[["inputData"]]
-    mergersSummary(values[["sim"]])
+    validate(need(!is.null(values$market), "Market summary unavailable. See Messages."))
+    values$market
 
   }, na = "", digits = 1)
 
@@ -76,9 +65,8 @@ output$resultsVertical <-
 
     if(input$inTabsetVertical != "respanelVertical" || input$simulateVertical == 0 || is.null(valuesVertical[["sim"]])){return()}
 
-    #inputData <- valuesVertical[["inputData"]]
-    capture.output(result <- vertical::summary(valuesVertical[["sim"]], market = TRUE))
-    result <- as.data.frame(result)
+    validate(need(!is.null(valuesVertical$market), "Market summary unavailable. See Messages."))
+    valuesVertical$market
 
   }, na = "", digits = 1)
 
@@ -111,43 +99,8 @@ output$results_detailed <- renderTable({
 
   if(input$inTabset != "detpanel" || input$simulate == 0 || is.null(values[["sim"]])){return()}
 
-  if(model_is_cournot(values[["sim"]]) &&
-     model_result_spec(values[["sim"]])$demand_id %in% c("linear", "loglin")){
-
-    res <- NULL
-    capture.output(try(res <- antitrust::summary(values[["sim"]], revenue= FALSE,market=FALSE),silent=TRUE))
-    res$product <- res$mcDelta <- NULL
-
-    try(colnames(res) <- c("Merging Party","Name","Pre-Merger Price","Post-Merger Price", "Price Change (%)","Pre-Merger Quantity","Post-Merger Quantity", "Output Change (%)"),silent=TRUE)
-
-  } else {
-
-    isAuction <- model_is_auction(values[["sim"]])
-    isRevDemand <- model_uses_revenue_shares(values[["sim"]])
-    inLevels <- FALSE
-    missPrice <- anyNA(model_result_inputs(values[["sim"]])$Prices)
-    if(isAuction && missPrice){inLevels = TRUE}
-
-    capture.output(res <- antitrust::summary(values[["sim"]], revenue=isRevDemand & missPrice, insideOnly=TRUE, levels=inLevels))
-    res$Name <- rownames(res)
-    res$mcDelta <- NULL
-    res <- res[,c(1, ncol(res), 2 : (ncol(res)  - 1))]
-    res$cmcr <- NA
-    try(res$cmcr[res$isParty=="*"] <- antitrust::cmcr(values[["sim"]]))
-
-    thesenames <-  c("Merging Party","Name","Pre-Merger Price","Post-Merger Price", "Price Change (%)","Pre-Merger Share (%)","Post-Merger Share (%)", "Share Change (%)",'Compensating Marginal Cost Reduction (%)')
-
-    #if(isAIDS && missPrice){thesenames <- thesenames[!thesenames %in% c("Pre-Merger Price","Post-Merger Price")]}
-    colnames(res) <- thesenames
-
-    if(all(is.na(res$`Compensating Marginal Cost Reduction (%)`))) res$`Compensating Marginal Cost Reduction (%)` <- NULL
-    #res[,c("Pre-Merger Share (%)","Post-Merger Share (%)")] <-  res[,c("Pre-Merger Share (%)","Post-Merger Share (%)")] * 100 / colSums( res[,c("Pre-Merger Share (%)","Post-Merger Share (%)")])
-
-    if(inLevels){ colnames(res)[ colnames(res) == "Price Change (%)"] = "Price Change ($/unit)"}
-
-  }
-
-  res
+  validate(need(!is.null(values$details), "Product details unavailable. See Messages."))
+  values$details
 
 }, digits = 2)
 
@@ -156,15 +109,8 @@ output$results_detailedVertical <- renderTable({
 
   if(input$inTabsetVertical != "detpanelVertical" || input$simulateVertical == 0 || is.null(valuesVertical[["sim"]])){return()}
 
-  ##
-  ## ASK CHARLES if the complicated logic for results_detailed in -Horizontal- needs to be replicated here...
-  ##
-
-  capture.output(result <- vertical::summary(valuesVertical[["sim"]]))
-  result <- as.data.frame(result)
-
-  result$Name <- rownames(result)
-  result <- result[, c(1, ncol(result), 2:(ncol(result)-1))]
+  capture.output(result <- vertical::summary(valuesVertical$sim, market = FALSE))
+  data.frame(Name = rownames(result), result, check.names = FALSE)
 
 }, digits = 2)
 
@@ -277,7 +223,7 @@ output$results_diagnostics <- renderTable({
   res <- mergersDiag(values[["sim"]])
   res
 
-}, digits = 0 ,rownames = TRUE, align = "c")
+}, digits = 2, rownames = TRUE, align = "c")
 
 # Vertical
 output$results_diagnosticsVertical <- renderTable({
@@ -345,8 +291,7 @@ output$results_code <- renderPrint({
 
   if(input$inTabset != "codepanel"){return()}
 
-  thisCode <- mergersTemplateCode("Horizontal")
-  cat(thisCode)
+  cat(req(values$code), sep = "\n")
 })
 
 # Vertical
@@ -354,8 +299,7 @@ output$results_codeVertical <- renderPrint({
 
   if(input$inTabsetVertical != "codepanelVertical"){return()}
 
-  thisCode <- mergersTemplateCode("Vertical")
-  cat(thisCode)
+  cat(req(valuesVertical$code), sep = "\n")
 })
 
 
@@ -402,10 +346,10 @@ output$errorsVertical <- renderText({
 output$directionsVertical <- renderUI({
   #sumNumMerg <- subset(sumboxmktCnt, Outcome == input$outcomeSumATR & shareOutThresh == input$shareOutSumATR)
   if (input$mergerTypeVertical == "Upstream") {
-    HTML(paste("Click on the Play button to simulate an upstream merger between 'U1' and 'U2'."))
+    HTML(paste("Click Simulate to run an upstream merger between 'U1' and 'U2'."))
   } else if (input$mergerTypeVertical == "Downstream") {
-    HTML(paste("Click on the Play button to simulate a downstream merger between 'D1' and 'D2'."))
+    HTML(paste("Click Simulate to run a downstream merger between 'D1' and 'D2'."))
   } else if (input$mergerTypeVertical == "Vertical") {
-    HTML(paste("Click on the Play button to simulate a vertical merger between 'U1' and 'D1'."))
+    HTML(paste("Click Simulate to run a vertical merger between 'U1' and 'D1'."))
   }
 })

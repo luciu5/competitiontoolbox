@@ -1,27 +1,28 @@
 Package: competitiontoolbox
 Type: Package
 Title: A Graphical User Interface for Antitrust and Trade Practitioners
-Version: 0.9.0
-Date: 2026-11-01
+Version: 0.9.1
+Date: 2026-12-16
 Authors@R: c(person("Charles", "Taragin", email = "ctaragin+competitiontoolbox@gmail.com",
                   role = c("aut", "cre")),
              person("Kenneth", "Rios", email = "krios@econicpartners.com",
                   role = c("aut")),
              person("Paulette", "Wolak", email = "",
-                  role = c("aut"))     
+                  role = c("ctb"))
                   )
-Author: Charles Taragin [aut, cre], Kenneth Rios [aut], Paulette Wolak [aut]
+Author: Charles Taragin [aut, cre], Kenneth Rios [aut], Paulette Wolak [ctb]
 Maintainer: Charles Taragin <ctaragin+competitiontoolbox@gmail.com>
 Depends: R (>= 4.1.0), shiny, rhandsontable
-Imports: antitrust (>= 0.99.43), bslib, ggplot2, trade (>= 0.9.0), vertical (>= 0.3.0)
-Remotes: luciu5/antitrust@31c39b2707b532dff4a77c09f51aef0b0d7edfc3,
-    luciu5/coordination@fbb5343042a5b1564927fbe9839e3696e0c5d651,
-    luciu5/trade@e39914a59b9b2abbf4100558d89117a9909b7dc6,
-    luciu5/vertical@4f9c00820d08c68a85f48e44b599c1058cac1023
+Imports: antitrust (>= 1.0.1), bslib, ggplot2, trade (>= 0.9.1), vertical (>= 0.3.0)
+Remotes: luciu5/antitrust@b83a94d4bcd194e42585e552cc093c6c161ebb79,
+    luciu5/coordination@d69b602ff56919fd60b76ec2a9e7c5ec2adf0679,
+    luciu5/trade@7c9ef69f40390ddf5ca801ab4347ef3ffbd189bc,
+    luciu5/vertical@690ef5a86e12756768d93e5225d2641c9f00626e
 Description: A graphical user interface for simulating the effects of horizontal and vertical mergers, tariffs, and quotas under an
              assortment of different economic models. The interface is powered by the 'Shiny' web application framework from
              'RStudio'. Vertical merger simulations are provided by the 'vertical' package.
 URL: https://github.com/luciu5/competitiontoolbox
+BugReports: https://github.com/luciu5/competitiontoolbox/issues
 Suggests: testthat, knitr, rmarkdown, remotes
 VignetteBuilder: knitr
 License: CC0

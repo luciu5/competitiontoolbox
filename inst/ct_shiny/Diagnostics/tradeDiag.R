@@ -1,68 +1,50 @@
-tradeDiag <- function(res, mktElast = FALSE){
-  ## Observed values come from canonical input metadata. Fitted values are
-  ## recovered through trade's public calculation methods; no trade S4 slots
-  ## (or private package helpers) are needed by the diagnostics tab.
+# Shared with copied scripts. Keep this function independent of Shiny state.
+trade_diagnostics <- function(sim, data, elasticity, revenue, homogeneous) {
+  # calcDiagnostics() defaults to quantity shares. Calculate the gaps from
+  # the displayed values so that revenue models use the same denominator.
+  gap <- function(observed, fitted) {
+    change <- (1 - observed / fitted) * 100
+    change[!is.finite(change)] <- NA_real_
+    change
+  }
+  prices <- data$Prices
+  if (homogeneous) prices <- prices[which(!is.na(prices))[1L]]
+  output <- data$Output
+  if (revenue && !anyNA(prices)) output <- prices * output
+  shares <- output / sum(output)
+  fitted_prices <- as.numeric(trade::calcPrices(sim, preMerger = TRUE))
+  fitted_margins <- as.numeric(trade::calcMargins(sim, preMerger = TRUE))
+  fitted_shares <- as.numeric(trade::calcShares(sim, preMerger = TRUE, revenue = revenue))
+  fitted_shares <- fitted_shares / sum(fitted_shares)
+  fitted_elasticity <- trade::elast(sim, preMerger = TRUE, market = TRUE)
+  products <- data.frame(
+    "Inputted Prices" = prices,
+    "Fitted Prices" = fitted_prices,
+    "Price Change (%)" = gap(prices, fitted_prices),
+    "Inputted Shares (%)" = shares * 100,
+    "Fitted Shares (%)" = fitted_shares * 100,
+    "Share Change (%)" = gap(shares, fitted_shares),
+    "Inputted Margins" = data$Margins,
+    "Fitted Margins" = fitted_margins,
+    "Margin Change (%)" = gap(data$Margins, fitted_margins),
+    row.names = as.character(data$Name), check.names = FALSE
+  )
+  if (homogeneous) products[-1, 1:3] <- NA_real_
+  market <- data.frame(
+    "Inputted Elasticity" = elasticity,
+    "Fitted Elasticity" = fitted_elasticity,
+    "Elasticity Change (%)" = gap(elasticity, fitted_elasticity),
+    check.names = FALSE
+  )
+  list(products = products, market = market)
+}
+
+tradeDiag <- function(res, mktElast = FALSE) {
   spec <- model_result_spec(res)
-  indata <- model_result_inputs(res)
-  isCournot <- model_is_cournot(res)
-  isCournotMatrix <- isCournot && !identical(spec$demand_id, "logit")
-  isRevDemand <- model_uses_revenue_shares(res)
-
-  labels <- as.character(indata$Name)
-  if (isCournotMatrix) {
-    firstPrice <- which(!is.na(indata$Prices))[1]
-    obsPrices <- indata$Prices[firstPrice]
-    obsShares <- as.matrix(indata$Output / sum(indata$Output, na.rm = TRUE))
-    obsMargins <- as.matrix(indata$Margins)
-  } else {
-    obsPrices <- indata$Prices
-    quantityShares <- indata$Output / sum(indata$Output, na.rm = TRUE)
-    if (isRevDemand && all(!is.na(indata$Prices))) {
-      obsShares <- indata$Prices * quantityShares /
-        sum(indata$Prices * quantityShares, na.rm = TRUE)
-    } else {
-      obsShares <- quantityShares
-    }
-    obsMargins <- indata$Margins
-  }
-
-  ## The route retains the entered market elasticity as metadata because the
-  ## legacy S4 field is intentionally not part of the app-facing contract.
-  obsElast <- attr(res, "ct_mktElast", exact = TRUE)
-  if (is.null(obsElast)) obsElast <- NA_real_
-
-  prePrices <- unname(drop(trade::calcPrices(res, preMerger = TRUE)))
-  preMargins <- drop(trade::calcMargins(res, preMerger = TRUE))
-  preShares <- drop(trade::calcShares(
-    res, preMerger = TRUE, revenue = isRevDemand
-  ))
-  preShares <- drop(preShares / sum(preShares))
-  preElast <- trade::elast(res, preMerger = TRUE, market = TRUE)
-
-  if(!mktElast){
-    result <- data.frame(
-      "Inputted Prices" = obsPrices,
-      "Fitted Prices" = prePrices,
-      "Price Change (%)" = (1 - obsPrices / prePrices) * 100,
-      "Inputted Shares (%)" = obsShares * 100,
-      "Fitted Shares(%)" = preShares * 100,
-      "Share Change (%)" = (1 - obsShares / preShares) * 100,
-      "Inputted Margins" = obsMargins,
-      "Fitted  Margins" = preMargins,
-      "Margin Change (%)" = (1 - obsMargins / preMargins) * 100,
-      check.names = FALSE
-    )
-
-    if(isCournot) result[-1,grepl('Prices',colnames(result))] <- NA
-    if(!isCournot) rownames(result) <- labels
-  }
-  else{
-    result <- data.frame(
-      'Inputted Elasticity' = obsElast,
-      'Fitted Elasticity' = preElast,
-      'Elasticity Change'= (1 - obsElast / preElast) * 100,
-      check.names = FALSE
-    )
-  }
-  return(result)
+  diagnostics <- trade_diagnostics(
+    res, model_result_inputs(res), attr(res, "ct_mktElast", exact = TRUE),
+    revenue = model_uses_revenue_shares(res),
+    homogeneous = model_is_cournot(res) && spec$demand_id != "logit"
+  )
+  if (mktElast) diagnostics$market else diagnostics$products
 }

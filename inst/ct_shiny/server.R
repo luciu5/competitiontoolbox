@@ -13,6 +13,7 @@ reference_panel <- function(topic, package, id) {
     link <- get_vignette_link(topic, package = package)
     online <- switch(package,
         antitrust = "https://github.com/luciu5/antitrust/blob/master/vignettes/Workflow.Rmd",
+        vertical = "https://github.com/luciu5/vertical/blob/main/vignettes/linked-supply-chain-merger.Rmd",
         trade = "https://github.com/luciu5/trade/blob/master/vignettes/Reference.Rmd",
         paste0("https://CRAN.R-project.org/package=", package))
     online_link <- shiny::tags$a(href = online, target = "_blank",
@@ -25,7 +26,7 @@ reference_panel <- function(topic, package, id) {
             online_link))
     }
     shiny::tagList(
-        shiny::tags$iframe(id = id, src = link, width = "100%", height = 768,
+        shiny::tags$iframe(id = paste0(id, "-frame"), src = link, width = "100%", height = 768,
                            frameborder = 0, marginheight = 0),
         online_link)
 }
@@ -36,6 +37,10 @@ reference_panel <- function(topic, package, id) {
 data("sumboxdata", package = "competitiontoolbox")
 data("sumboxdata_trade", package = "competitiontoolbox")
 data("indicboxdata", package = "competitiontoolbox")
+# These stored summaries retain grouping metadata from data preparation.
+# ggplot2 can plot the same rows without requiring dplyr at runtime.
+sumboxdata <- as.data.frame(sumboxdata)
+sumboxdata_trade <- as.data.frame(sumboxdata_trade)
 # Simulation count data
 data("sumboxmktCnt", package = "competitiontoolbox")
 data("sumboxmktCnt_trade", package = "competitiontoolbox")
@@ -119,186 +124,101 @@ shinyServer(function(input, output, session) {
     source(paste0(getwd(), "/R/tradeTemplateCode.R"), local = TRUE)
 
 
-    ## Create a series of reactive values
-    valuesQuota <- reactiveValues(inputData = tradeInputs(nPossProds), sim = NULL, msg = NULL)
-    valuesTariffs <- reactiveValues(inputData = tradeInputs(nPossProds), sim = NULL, msg = NULL)
-    valuesVertical <- reactiveValues(inputData = mergersInputs(), sim = NULL, msg = NULL)
-    values <- reactiveValues(inputData = mergersInputs(), sim = NULL, msg = NULL)
+    # Each page owns its grid. Navigation leaves edits in place, and rendering
+    # and simulation both read the selected vertical ownership preset.
+    valuesQuota <- reactiveValues(inputData = tradeInputs(nPossProds, "Quotas"))
+    valuesTariffs <- reactiveValues(inputData = tradeInputs(nPossProds, "Tariffs"))
+    valuesVertical <- reactiveValues(inputData = mergersInputs(nPossProds, "Vertical"))
+    values <- reactiveValues(inputData = mergersInputs(nPossProds, "Horizontal"))
 
+    observeEvent(input$mergerTypeVertical, {
+      valuesVertical$inputData <- mergersInputs(
+        req(input$addRowsVertical), "Vertical", input$mergerTypeVertical
+      )
+    }, priority = 10)
 
-    ## Initialize reactive values using inputData (Charles fix?)
-    observeEvent((input$menu == "Tariffs") | input$addRowsTariffs, {
-      valuesTariffs[["inputData"]] <- tradeInputs(nrow = input$addRowsTariffs, type = "Tariffs")
-    })
-
-    observeEvent((input$menu == "Quotas") | input$addRowsQuota, {
-      valuesQuota[["inputData"]] <- tradeInputs(nrow = input$addRowsQuota, type = "Quotas")
-    })
-
-    observeEvent(input$menu == "Vertical", {
-      valuesVertical[["inputData"]] <- mergersInputs(nrow = input$addRowsVertical, type = "Vertical")
-    })
-
-    observeEvent(input$menu == "Horizontal", {
-      values[["inputData"]] <- mergersInputs(type = "Horizontal")
-    })
-
-
-    ## Update reactive values based on user input
-    observe({
-      if(!is.null(input$hotTariffs)){
-        valuesTariffs[["inputData"]] <- hot_to_r(input$hotTariffs)
+    resize_grid <- function(state, rows) {
+      data <- state$inputData
+      if (rows != nrow(data)) {
+        data <- data[seq_len(rows), , drop = FALSE]
+        rownames(data) <- NULL
+        state$inputData <- data
       }
+    }
+    observeEvent(input$addRowsVertical, resize_grid(valuesVertical, input$addRowsVertical))
+    observeEvent(input$addRowsTariffs, resize_grid(valuesTariffs, input$addRowsTariffs))
+    observeEvent(input$addRowsQuota, resize_grid(valuesQuota, input$addRowsQuota))
+    observeEvent(input$hotTariffs, valuesTariffs$inputData <- hot_to_r(input$hotTariffs))
+    observeEvent(input$hotQuota, valuesQuota$inputData <- hot_to_r(input$hotQuota))
+    observeEvent(input$hotVertical, valuesVertical$inputData <- hot_to_r(input$hotVertical))
+    observeEvent(input$hot, values$inputData <- hot_to_r(input$hot))
 
-      if(!is.null(input$hotQuota)){
-        valuesQuota[["inputData"]] <- hot_to_r(input$hotQuota)
-      }
-
-      if(!is.null(input$hotVertical)){
-        #valuesVertical[["inputData"]] <- mergersInputs(type = "Vertical")
-        valuesVertical$inputData <- hot_to_r(input$hotVertical)
-        valuesVertical$inputData[!is.na(valuesVertical$inputData$Name) & valuesVertical$inputData$Name != '', ]
-      }
-
-      if(!is.null(input$hot)){
-        #values[["inputData"]] <- mergersInputs()
-        values$inputData <- hot_to_r(input$hot)
-        values$inputData[!is.na(values$inputData$Name) & values$inputData$Name != '', ]
-      }
-    })
-
-
-    ## Simulate Mergers and Trade when corresponding "simulate" button is clicked by the observer
+    # Keep the displayed code and results together until the next simulation.
+    # In particular, edits to the live grid must not change a saved scenario.
     observeEvent(input$simulate | input$simulateVertical | input$simulateTariffs | input$simulateQuota, {
-
-      if(input$menu == "Tariffs"){
-        valuesTariffs[["sim"]] <- valuesTariffs[["msg"]] <-  NULL
-        updateTabsetPanel(session, inputId  = "inTabsetTariffs", selected = "respanelTariffs")
-        indata <- valuesTariffs[["inputData"]]
-
-      } else if (input$menu == "Quotas"){
-        valuesQuota[["sim"]] <- valuesQuota[["msg"]] <-  NULL
-        updateTabsetPanel(session, inputId  = "inTabsetQuota", selected = "respanelQuota")
-        indata <-   valuesQuota[["inputData"]]
-
-      } else if (input$menu == "Vertical") {
-        valuesVertical[["sim"]] <- valuesVertical[["msg"]] <-  NULL
-        updateTabsetPanel(session, inputId  = "inTabsetVertical", selected = "respanelVertical")
-        indata <- valuesVertical[["inputData"]]
-
-      } else {
-        values[["sim"]] <- values[["msg"]] <-  NULL
-        updateTabsetPanel(session, inputId  = "inTabset", selected = "respanel")
-        indata <- values[["inputData"]]
-      }
-
-      # Standardize "Margin" and "Output" column names of horizontal merger sims
-      # Drop products from horizontal merger sim inputs that have missing market shares
-      if (input$menu != "Vertical") {
-        colnames(indata)[grepl("Margins", colnames(indata), perl = TRUE)] <- "Margins"
-        colnames(indata)[grepl("Quantities|Revenues", colnames(indata), perl = TRUE)] <- "Output"
-
-        indata <- indata[!is.na(indata[, "Output"]), ]
-        indata$mcDelta <- 0
-      }
-
-      # Drop products from vertical merger sim inputs that have missing downstream market shares
-      if (input$menu == "Vertical") {
-        indata <- indata[!is.na(indata[, "sharesDown"]), ]
-      }
-
-      ##### Run simulations based on input$menu:
-      if (req(input$menu) == "Tariffs") {
-        indata$Owner <- factor(indata$Owner,levels=unique(indata$Owner))
-
-        ## For diagnostic purposes: output the three key inputs for the merger simulation
-        print(c(supply(), demand(), as.character(elasticity())))
-
-        thisSim <- msgCatcher(
-          # Run merger simulation
-          tradeSims(supply = supply(), demand = demand(), indata = indata, mktElast = elasticity(),
-                    type = input$menu)
-        )
-
-        thisSim <<- thisSim  # Delete later
-
-      } else if (input$menu == "Quotas") {
-        indata$Owner <- factor(indata$Owner,levels=unique(indata$Owner))
-
-        ## For diagnostic purposes: output the three key inputs for the merger simulation
-        print(c(supply(), demand(), as.character(elasticity())))
-
-        thisSim <- msgCatcher(
-          # Run merger simulation
-          tradeSims(supply = supply(),demand = demand(), indata = indata, mktElast = elasticity(),
-                    type = input$menu)
-        )
-
-        thisSim <<- thisSim  # Delete later
-
-      } else if (input$menu == "Vertical") {
-
-        ## For diagnostic purposes: output the two key inputs for the vertical merger simulation
-        print(c(supply(), demand()))
-
-        thisSim <- msgCatcher(
-          # Run merger simulation
-          mergersSims(supply = supply(), indata = indata,
-                      type = "Vertical")
-        )
-
-        thisSim <<- thisSim  # Delete later
-
-      } else {
-
-        indata$mcDelta <- indata[, grep('Cost Changes', colnames(indata))]
-        indata$mcDelta[is.na(indata$mcDelta)] <- 0
-
-        indata$'Pre-merger\n Owner' <- factor(indata$'Pre-merger\n Owner',levels=unique(indata$'Pre-merger\n Owner'))
-        indata$'Post-merger\n Owner' <- factor(indata$'Post-merger\n Owner',levels=unique(indata$'Post-merger\n Owner'))
-
-        ## For diagnostic purposes: output the three key inputs for the merger simulation
-        print(c(supply(), demand(), as.character(elasticity())))
-
-        thisSim <- msgCatcher(
-          # Run merger simulation
-          mergersSims(supply = supply(), demand = demand(), indata = indata, mktElast = elasticity(),
-                      type = "Horizontal")
-        )
-
-        thisSim <<- thisSim  # Delete later
-      }
-
-      thisSim$warning <- grep("are the same|INCREASE in marginal costs", thisSim$warning, value = TRUE, invert = TRUE, perl = TRUE)
-      if(length(thisSim$warning) == 0){thisSim$warning = NULL}
-
-      if (input$menu == "Tariffs") {
-        valuesTariffs[["sim"]] <- thisSim$value
-        valuesTariffs[["msg"]] <- list(error = thisSim$error, warning = thisSim$warning)
-      } else if (input$menu =="Quotas") {
-        valuesQuota[["sim"]] <- thisSim$value
-        valuesQuota[["msg"]] <- list(error = thisSim$error, warning = thisSim$warning)
-      } else if (input$menu == "Vertical") {
-        valuesVertical[["sim"]] <- thisSim$value
-        valuesVertical[["msg"]] <- list(error = thisSim$error, warning = thisSim$warning)
-      } else {
-        values[["sim"]] <- thisSim$value
-        values[["msg"]] <- list(error = thisSim$error, warning = thisSim$warning)
-      }
-
-      if (!is.null(thisSim$error) || !is.null(thisSim$warning)){
-        if (input$menu == "Tariffs") {
-          updateTabsetPanel(session, inputId = "inTabsetTariffs", selected = "msgpanelTariffs")
-        } else if(input$menu == "Quotas") {
-          updateTabsetPanel(session, inputId = "inTabsetQuota", selected = "msgpanelQuota")
-        } else if(input$menu == "Vertical") {
-          updateTabsetPanel(session, inputId = "inTabsetVertical", selected = "msgpanelVertical")
-        } else if(input$menu == "Horizontal") {
-          updateTabsetPanel(session, inputId = "inTabset", selected = "msgpanel")
+      page <- req(input$menu)
+      state <- switch(page, Horizontal = values, Vertical = valuesVertical,
+                      Tariffs = valuesTariffs, Quotas = valuesQuota)
+      req(!is.null(state))
+      suffix <- switch(page, Horizontal = "", Quotas = "Quota", page)
+      state$code <- state$market <- state$checks <- state$details <- NULL
+      run <- msgCatcher({
+        spec <- model_spec(page, supply(), demand())
+        run_model(spec, state$inputData, list(mktElast = elasticity()))
+      })
+      state$sim <- run$value
+      if (!is.null(run$value)) {
+        # Keep a usable simulation if any optional report is unavailable.
+        sim <- run$value
+        report <- function(label, expr) {
+          part <- msgCatcher(expr)
+          if (length(part$error)) {
+            part$warning <- c(part$warning, paste(label, "unavailable.", part$error))
+          }
+          run$warning <<- c(run$warning, part$warning)
+          part$value
         }
+        state$checks <- report("Equilibrium checks", equilibrium_checks(sim))
+        state$market <- report("Market summary", switch(page,
+          Horizontal = mergersSummary(sim),
+          Vertical = {
+            capture.output(market <- vertical::summary(sim, market = TRUE))
+            as.data.frame(market)
+          },
+          tradeMarketReport(sim)
+        ))
+        if (page == "Horizontal") {
+          state$details <- report("Product details", merger_details(sim))
+        }
+        state$code <- report("R code", if (page %in% c("Horizontal", "Vertical")) {
+          mergersTemplateCode(page)
+        } else {
+          tradeTemplateCode(page)
+        })
       }
+      state$msg <- list(error = run$error, warning = unique(run$warning))
+      panel <- if (length(run$error) || length(run$warning)) "msgpanel" else "respanel"
+      updateTabsetPanel(session, inputId = paste0("inTabset", suffix),
+                        selected = paste0(panel, suffix))
     })
 
+    bind_equilibrium <- function(state, suffix = "") {
+      force(state)
+      output[[paste0("equilibrium", suffix)]] <- renderTable({
+        req(state$sim)
+        checks <- state$checks
+        validate(need(!is.null(checks) && nrow(checks) > 0, "Equilibrium checks unavailable."))
+        for (field in c("value", "tolerance")) {
+          x <- checks[[field]]
+          checks[[field]] <- ifelse(is.na(x), "", formatC(x, digits = 4, format = "g"))
+        }
+        checks
+      }, na = "")
+    }
+    bind_equilibrium(values)
+    bind_equilibrium(valuesVertical, "Vertical")
+    bind_equilibrium(valuesTariffs, "Tariffs")
+    bind_equilibrium(valuesQuota, "Quota")
 
     ##### Source Output code for Mergers, Numerical Simulations, Trade objects #####
     ## Output
@@ -330,6 +250,10 @@ shinyServer(function(input, output, session) {
       renderUI({
         reference_panel("Workflow", "antitrust", "referenceATR")
       })
+
+    output$referenceVertical <- renderUI({
+      reference_panel("linked-supply-chain-merger", "vertical", "referenceVertical")
+    })
 
     # trade
     output$referenceTrade <-

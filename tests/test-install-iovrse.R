@@ -30,6 +30,7 @@ local({
   }
   fresh <- function() {
     e <- new.env(parent = globalenv()); source(script, local = e)
+    e$.iovrse_has_api <- function(package, lib) TRUE
     e$installed <- list(); e$namespaces <- list(); e$calls <- list(); e$loads <- list()
     e$set_version <- function(package, version, lib = target) {
       values <- e$installed[[lib]]; values[[package]] <- version; e$installed[[lib]] <- values
@@ -46,11 +47,12 @@ local({
       e$calls[[length(e$calls)+1L]] <- list(kind='dependencies', packages=packages)
       for (package in packages) e$set_version(package, '99.0.0', lib)
     }
-    e$.iovrse_install_remote <- function(package, ref, lib, quiet) {
-      e$calls[[length(e$calls)+1L]] <- list(kind='remote', package=package, ref=ref)
+    e$.iovrse_install_remote <- function(package, ref, lib, quiet, build_vignettes) {
+      e$calls[[length(e$calls)+1L]] <- list(kind='remote', package=package, ref=ref,
+        build_vignettes=build_vignettes)
       e$set_version(package, e$.iovrse_packages[[package]]$version, lib)
     }
-    e$.iovrse_install_source <- function(path, lib, quiet) {
+    e$.iovrse_install_source <- function(path, lib, quiet, build_vignettes) {
       package <- basename(path)
       e$calls[[length(e$calls)+1L]] <- list(kind='source', package=package)
       e$set_version(package, read.dcf(file.path(path,'DESCRIPTION'), fields='Version')[[1L]],lib)
@@ -65,7 +67,7 @@ local({
   stopifnot(identical(e$.iovrse_order('financial'),c('antitrust','financial')),
     identical(e$.iovrse_order('antitrustBayes'),c('antitrust','coordination','antitrustBayes')))
   fails(e$.iovrse_order('unimplemented'),'Choose package names')
-  e$install_iovrse('financial',lib=target,quiet=TRUE)
+  e$install_iovrse('financial',lib=target,quiet=TRUE,build_vignettes=FALSE)
   remote <- Filter(function(x)x$kind=='remote',e$calls)
   stopifnot(identical(vapply(remote,`[[`,character(1),'package'),c('antitrust','financial')),
     is.null(e$installed[[target]][['cmdstanr']]),
@@ -73,7 +75,7 @@ local({
 
   # A fresh target must reuse a newer visible core, not install a lower shadow.
   e <- fresh(); e$set_version('antitrust','99.0.0',visible)
-  e$install_iovrse(c('antitrustBayes','competitiontoolbox'),lib=target,quiet=TRUE)
+  e$install_iovrse(c('antitrustBayes','competitiontoolbox'),lib=target,quiet=TRUE,build_vignettes=FALSE)
   remote <- Filter(function(x)x$kind=='remote',e$calls)
   stopifnot(!'antitrust' %in% vapply(remote,`[[`,character(1),'package'),
     is.null(e$installed[[target]][['antitrust']]), identical(e$loads$antitrust,visible),
@@ -86,13 +88,13 @@ local({
       path=file.path(if(mismatch=='path') target else visible,'antitrust'))
     absent <- file.path(fixture,paste0('not-created-',mismatch))
     before <- .libPaths()
-    fails(e$install_iovrse('antitrust',lib=absent,quiet=TRUE),'Restart R')
+    fails(e$install_iovrse('antitrust',lib=absent,quiet=TRUE,build_vignettes=FALSE),'Restart R')
     stopifnot(!dir.exists(absent),!length(e$calls),identical(.libPaths(),before))
   }
   # A matching loaded namespace may be kept; no unconditional restart gate.
   e <- fresh(); e$set_version('antitrust','99.0.0',visible)
   e$namespaces$antitrust <- list(version='99.0.0',path=file.path(visible,'antitrust'))
-  e$install_iovrse('antitrust',lib=target,quiet=TRUE)
+  e$install_iovrse('antitrust',lib=target,quiet=TRUE,build_vignettes=FALSE)
   stopifnot(!length(Filter(function(x)x$kind=='remote',e$calls)))
 
   # Updating or reselecting a foreign dependency must not leave a stale DLL/code.
@@ -100,27 +102,35 @@ local({
     e <- fresh(); e$set_version('cmdstanr',if(mismatch=='upgrade') '0.8.0' else '0.9.0',visible)
     e$namespaces$cmdstanr <- list(version=if(mismatch=='upgrade') '0.8.0' else '0.9.0',
       path=file.path(if(mismatch=='path') target else visible,'cmdstanr'))
-    fails(e$install_iovrse('antitrustBayes',lib=target,quiet=TRUE),'Restart R')
+    fails(e$install_iovrse('antitrustBayes',lib=target,quiet=TRUE,build_vignettes=FALSE),'Restart R')
     stopifnot(!length(e$calls))
   }
   # A deleted ordinary dependency can still be repaired without reinstalling fits/packages.
+  e <- fresh()
+  e$set_version('antitrust', '1.0.1')
+  e$.iovrse_has_api <- original$.iovrse_has_api
+  stopifnot(e$iovrse_install_plan('antitrust', target)$Action == 'install')
+  fails(e$install_iovrse('antitrust', lib = target), 'lacks calibrate_model')
+  e$set_version('antitrust', '99.0.0')
+  fails(e$iovrse_install_plan('antitrust', target), 'avoid a downgrade')
+
   e <- fresh(); e$set_version('antitrust','99.0.0'); e$set_version('financial','0.1.0')
   for(p in c('BB','numDeriv','nleqslv','SQUAREM','dplyr')) e$set_version(p,'99.0.0')
-  e$install_iovrse('financial',lib=target,quiet=TRUE)
+  e$install_iovrse('financial',lib=target,quiet=TRUE,build_vignettes=FALSE)
   stopifnot(length(e$calls)==1L,identical(e$calls[[1L]]$packages,'cubature'))
 
   # A stale branch is not a successful install merely because the adapter returned.
-  e <- fresh(); e$.iovrse_install_remote <- function(package,ref,lib,quiet)e$set_version(package,'0.99.43',lib)
-  fails(e$install_iovrse('antitrust',lib=target,quiet=TRUE),'does not meet the cohort minimum')
+  e <- fresh(); e$.iovrse_install_remote <- function(package,ref,lib,quiet,build_vignettes)e$set_version(package,'0.99.43',lib)
+  fails(e$install_iovrse('antitrust',lib=target,quiet=TRUE,build_vignettes=FALSE),'does not meet the cohort minimum')
 
   # Local source remains an explicit reinstall; actual version downgrades are rejected.
   local_root <- file.path(fixture,'sources'); dir.create(local_root)
   dir.create(file.path(local_root,'antitrust'))
-  writeLines(c('Package: antitrust','Version: 0.99.43.9000'),file.path(local_root,'antitrust','DESCRIPTION'))
+  writeLines(c('Package: antitrust','Version: 1.0.1'),file.path(local_root,'antitrust','DESCRIPTION'))
   e <- fresh(); e$set_version('antitrust','99.0.0',visible)
-  fails(e$install_iovrse('antitrust',lib=target,source_root=local_root,quiet=TRUE),'would downgrade')
+  fails(e$install_iovrse('antitrust',lib=target,source_root=local_root,quiet=TRUE,build_vignettes=FALSE),'would downgrade')
   stopifnot(!length(e$calls))
-  e <- fresh(); e$install_iovrse('antitrust',lib=target,source_root=local_root,quiet=TRUE)
+  e <- fresh(); e$install_iovrse('antitrust',lib=target,source_root=local_root,quiet=TRUE,build_vignettes=FALSE)
   stopifnot(length(Filter(function(x)x$kind=='source',e$calls))==1L)
 
   # External dependencies follow actual import precedence. A compatible loaded
@@ -128,29 +138,29 @@ local({
   e <- fresh(); e$set_version('antitrust','99.0.0',target)
   e$set_version('BB','1.0.0',target); e$set_version('BB','99.0.0',visible)
   e$namespaces$BB <- list(version='1.0.0',path=file.path(target,'BB'))
-  e$install_iovrse('antitrust',lib=target,quiet=TRUE)
+  e$install_iovrse('antitrust',lib=target,quiet=TRUE,build_vignettes=FALSE)
   stopifnot(identical(e$.iovrse_first_visible('BB',c(target,visible))$version,'1.0.0'),
     !any(vapply(e$calls,function(x)'BB' %in% x$packages,logical(1))))
 
   # Local reinstalls keep the target first even when ordinary dependencies are
   # kept elsewhere beside an obsolete cohort copy.
   dir.create(file.path(local_root,'coordination'))
-  writeLines(c('Package: coordination','Version: 0.1.0'),file.path(local_root,'coordination','DESCRIPTION'))
+  writeLines(c('Package: coordination','Version: 0.1.1'),file.path(local_root,'coordination','DESCRIPTION'))
   e <- fresh(); e$set_version('antitrust','0.99.34',visible)
   for(p in c('BB','numDeriv','nleqslv','SQUAREM'))e$set_version(p,'99.0.0',visible)
   install_source <- e$.iovrse_install_source
-  e$.iovrse_install_source <- function(path,lib,quiet) {
+  e$.iovrse_install_source <- function(path,lib,quiet,build_vignettes) {
     stopifnot(identical(.libPaths()[1L],target))
-    if(basename(path)=='coordination')stopifnot(e$.iovrse_version('antitrust',.libPaths())=='0.99.43.9000')
-    install_source(path,lib,quiet)
+    if(basename(path)=='coordination')stopifnot(e$.iovrse_version('antitrust',.libPaths())=='1.0.1')
+    install_source(path,lib,quiet,build_vignettes)
   }
-  e$install_iovrse('coordination',lib=target,source_root=local_root,quiet=TRUE)
+  e$install_iovrse('coordination',lib=target,source_root=local_root,quiet=TRUE,build_vignettes=FALSE)
 
   # R CMD INSTALL would put an obsolete target core before the selected newer
   # visible core. Explain this precise conflict before downloads or writes.
   e <- fresh();e$set_version('antitrust','0.99.34',target)
-  e$set_version('antitrust','0.99.43.9000',visible)
-  fails(e$install_iovrse('financial',lib=target,quiet=TRUE),'Target library shadows')
+  e$set_version('antitrust','1.0.1',visible)
+  fails(e$install_iovrse('financial',lib=target,quiet=TRUE,build_vignettes=FALSE),'Target library shadows')
   stopifnot(!length(e$calls))
 
   # A foreign namespace first imported by a cohort package still needs its
@@ -161,7 +171,7 @@ local({
     load_cohort(package,lib)
     e$namespaces$BB <- list(version='0.0.1',path=file.path(visible,'BB'))
   }
-  fails(e$install_iovrse('antitrust',lib=target,quiet=TRUE),'Restart R')
+  fails(e$install_iovrse('antitrust',lib=target,quiet=TRUE,build_vignettes=FALSE),'Restart R')
 
   # requireNamespace() alone accepts an already loaded namespace even when the
   # requested library is absent. Final verification must reject that false pass.
@@ -181,11 +191,20 @@ local({
   body(adapter) <- replace_remote(body(adapter))
   recorded <- NULL
   original$record_remote <- function(...) {recorded <<- list(...);'recorded'}
-  stopifnot(identical(adapter('trade','master',target,TRUE),'recorded'),
+  stopifnot(identical(adapter('trade','master',target,TRUE,TRUE),'recorded'),
     identical(recorded[[1L]],'luciu5/trade'), identical(recorded$ref,'master'),
     identical(recorded$lib,target),identical(recorded$dependencies,FALSE),
-    identical(recorded$upgrade,'never'),identical(recorded$build_vignettes,FALSE),
+    identical(recorded$upgrade,'never'),identical(recorded$build_vignettes,TRUE),
     identical(recorded$build_manual,FALSE),identical(recorded$quiet,TRUE))
+
+  # A successful remote install can still omit its HTML. Verify the default
+  # passes the build flag, provisions its dependencies, and checks the result.
+  e <- fresh()
+  e$.iovrse_pandoc_available <- function() TRUE
+  e$.iovrse_has_vignettes <- function(package, lib) FALSE
+  fails(e$install_iovrse('financial',lib=target,quiet=TRUE), 'missing rendered vignettes for antitrust')
+  stopifnot(all(c('knitr','rmarkdown','pkgbuild','bookdown','ggplot2') %in% e$calls[[1L]]$packages),
+    isTRUE(e$calls[[2L]]$build_vignettes))
 
   # Execute the local adapter too: install.packages returns NULL after a failed
   # install, potentially leaving an old equal-version package that passes a
@@ -204,17 +223,17 @@ local({
       sQuote('C:/temporary source/antitrust'),domain='R-utils'),call.=FALSE)
     NULL
   }
-  e <- fresh();e$set_version('antitrust','0.99.43.9000',target)
+  e <- fresh();e$set_version('antitrust','1.0.1',target)
   e$.iovrse_install_source <- source_adapter
-  fails(e$install_iovrse('antitrust',lib=target,source_root=local_root,quiet=TRUE),
+  fails(e$install_iovrse('antitrust',lib=target,source_root=local_root,quiet=TRUE,build_vignettes=FALSE),
     'Local source installation failed')
-  stopifnot(identical(e$.iovrse_version('antitrust',target),'0.99.43.9000'))
+  stopifnot(identical(e$.iovrse_version('antitrust',target),'1.0.1'))
   original$record_source <- function(...) {
     warning('nonfatal local source warning fixture',call.=FALSE)
     NULL
   }
   retained <- character()
-  withCallingHandlers(source_adapter(file.path(local_root,'antitrust'),target,TRUE),
+  withCallingHandlers(source_adapter(file.path(local_root,'antitrust'),target,TRUE,FALSE),
     warning=function(w){retained <<- c(retained,conditionMessage(w));invokeRestart('muffleWarning')})
   stopifnot(identical(retained,'nonfatal local source warning fixture'))
   cat('Installer subset, visible-version, namespace, local-source and executed-adapter regressions passed.\n')

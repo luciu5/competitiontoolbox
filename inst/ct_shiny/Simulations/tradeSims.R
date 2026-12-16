@@ -6,7 +6,7 @@ tradeSims <- function(supply, demand, indata, mktElast, type = c("Tariffs", "Quo
 
 ## Trade routes deliberately go through trade's public fit/simulation
 ## lifecycle.  In particular, tariff/quota post-state is never passed to
-## calibrate(): this keeps a reusable calibrated baseline in the returned fit.
+## calibrate_model(): this keeps a reusable calibrated baseline in the returned fit.
 run_tariff_model <- function(spec, indata, params = list()) {
   if (!identical(spec$page, "Tariffs")) {
     stop("run_tariff_model() requires a tariff model specification.", call. = FALSE)
@@ -50,14 +50,12 @@ run_tariff_model <- function(spec, indata, params = list()) {
   if (known_elast) calibration_args$mktElast <- mkt_elast
 
   fit <- do.call(
-    trade::calibrate,
-    c(list(demand = spec$upstream_spec), calibration_args)
+    trade::calibrate_model,
+    c(list(spec = spec$upstream_spec), calibration_args)
   )
-  if (is_cournot_matrix) {
-    result <- trade::simulate(fit, tariffPost = as.matrix(indata$policyPost))
-  } else {
-    result <- trade::simulate(fit, tariffPost = indata$policyPost)
-  }
+  tariff <- if (is_cournot_matrix) as.matrix(indata$policyPost) else indata$policyPost
+  change <- trade::counterfactual(tariff = tariff)
+  result <- trade::simulate(fit, change)
 
   ## mktElast is a model primitive rather than a row-level input.  Retain it
   ## for the diagnostics tab without reading the trade S4 object's slots.
@@ -83,10 +81,11 @@ run_quota_model <- function(spec, indata, params = list()) {
   }
 
   fit <- do.call(
-    trade::calibrate,
-    c(list(demand = spec$upstream_spec), calibration_args)
+    trade::calibrate_model,
+    c(list(spec = spec$upstream_spec), calibration_args)
   )
-  result <- trade::simulate(fit, quotaPost = indata$policyPost)
+  change <- trade::counterfactual(quota = indata$policyPost)
+  result <- trade::simulate(fit, change)
   attr(result, "ct_mktElast") <- if (identical(spec$calibration, "known")) {
     if (is.null(params$mktElast)) NA_real_ else params$mktElast
   } else {

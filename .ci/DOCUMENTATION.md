@@ -1,9 +1,11 @@
 # Maintainer documentation build
 
-Ordinary installation deliberately uses `build_vignettes = FALSE` and
-`build_manual = FALSE`. Readers do not need Pandoc, TeX, pkgdown or CmdStan.
+The shared installer builds HTML vignettes by default. Pandoc is required
+for that build. Installed guides can be read without Pandoc, TeX, pkgdown or
+CmdStan. Set `build_vignettes = FALSE` for a runtime-only installation.
 Sources live in each package's `vignettes/`; the README maps questions to guides.
-Stable help IDs `antitrust::Workflow` and `trade::Reference` are retained.
+The app serves `antitrust::Workflow`, `vertical::linked-supply-chain-merger`
+and `trade::Reference` from the installed packages.
 
 The manual **Documentation review artifacts** Actions workflow checks out the
 seven maintained packages and installs that source cohort once in one isolated
@@ -41,8 +43,8 @@ must not be reported as validated by a doc build. Lightweight chunks execute.
 
 Sites are local review artifacts until separately approved for publication.
 Keep working source links until rendered public sites exist; do not replace
-them with guessed Pages URLs. The GUI still tries installed vignettes first
-and has a source fallback for ordinary installations without built guides.
+them with guessed Pages URLs. The GUI tries installed vignettes first and has a source fallback when the
+installed package has no rendered guide.
 `tests/testthat/test-documentation-access.R` checks both branches.
 
 Browser acceptance remains the procedure in [READINESS.md](READINESS.md).

@@ -103,6 +103,9 @@ test_that("every UI row runs with defaults and tab computations remain callable"
     spec <- attr(result, "ct_model_spec", exact = TRUE)
     inputs <- attr(result, "ct_model_inputs", exact = TRUE)
 
+    checks <- ct_app_env$equilibrium_checks(result)
+    expect_identical(checks, getExportedValue(row$upstream_package, "checkEquilibrium")(result))
+    expect_true(all(checks$status %in% c("pass", "fail", "not_run", "unavailable")))
     expect_s4_class(fit, ct_fit_class(row))
     expect_false(methods::is(result, ct_fit_class(row)))
     expect_equal(spec$page, row$page)

@@ -5,47 +5,14 @@ tradeTemplateCode <- function(type){
   } else {
     valuesQuota[["inputData"]]
   }
-  indata <- indata[!is.na(indata$Name) & indata$Name != '', , drop = FALSE]
-
-  ## Emit a clean, standalone data object. dput() keeps NA/Inf values and
-  ## product/owner labels valid even when labels contain punctuation.
-  column <- function(pattern, required = TRUE) {
-    hit <- grep(pattern, colnames(indata), ignore.case = TRUE, perl = TRUE)
-    if (!length(hit) && required) stop("trade template input is missing ", pattern)
-    if (length(hit)) indata[[hit[1L]]] else NULL
-  }
-  literal <- function(value) {
-    value <- if (is.factor(value)) as.character(value) else value
-    paste(capture.output(dput(value)), collapse = '')
-  }
-
-  values <- list(
-    Name = column('^Name$'),
-    Owner = column('^Owner$'),
-    Prices = column('price'),
-    Output = column('Quantities|Revenues'),
-    Margins = column('Margin'),
-    policyPre = column('^Current'),
-    policyPost = column('^New')
-  )
-  data_code <- paste0(
-    'simdata <- data.frame(\n',
-    paste(vapply(names(values), function(name) {
-      paste0('  ', name, ' = ', literal(values[[name]]))
-    }, character(1L)), collapse = ',\n'),
-    ',\n  check.names = FALSE, stringsAsFactors = FALSE\n)'
-  )
-
-  spec <- model_spec(
-    type,
-    if (type == "Tariffs") supply() else supply(),
-    demand()
-  )
+  indata <- normalize_model_inputs(type, indata)
+  if (!nrow(indata)) return(character())
+  data_code <- paste0("simdata <- ", script_literal(indata))
+  spec <- model_spec(type, supply(), demand())
   known_elast <- identical(spec$calibration, "known")
   mkt_input <- if (type == "Tariffs") input$enterElastTariffs else input$enterElastQuota
-  mkt_code <- if (known_elast) literal(mkt_input) else NULL
+  mkt_code <- if (known_elast) script_literal(mkt_input) else NULL
   policy <- if (type == "Tariffs") "tariff" else "quota"
-  post_arg <- if (type == "Tariffs") "tariffPost" else "quotaPost"
   pre_arg <- if (type == "Tariffs") "tariffPre" else "quotaPre"
 
   is_cournot_matrix <- identical(spec$conduct, "cournot") &&
@@ -89,7 +56,8 @@ tradeTemplateCode <- function(type){
   }
 
   simulation_code <- paste0(
-    'simres <- trade::simulate(fit, ', post_arg, ' = ', post_code, ')\n'
+    'change <- trade::counterfactual(', policy, ' = ', post_code, ')\n',
+    'simres <- trade::simulate(fit, change)\n'
   )
 
   model_code <- paste0(
@@ -100,7 +68,7 @@ tradeTemplateCode <- function(type){
     '  policy = ', shQuote(policy), '\n',
     ')\n',
     calibration_code, '\n',
-    'fit <- do.call(trade::calibrate, c(list(demand = trade_spec), calibration_args))\n',
+    'fit <- do.call(trade::calibrate_model, c(list(spec = trade_spec), calibration_args))\n',
     simulation_code
   )
 
@@ -127,11 +95,11 @@ tradeTemplateCode <- function(type){
       "  )",
       "  print(market_summary, row.names = FALSE)",
       "} else {",
-      "  trade::summary(simres, levels = FALSE, market = TRUE)",
+      "  market_summary <- trade::summary(simres, levels = FALSE, market = TRUE)",
       "}"
     )
   } else {
-    "trade::summary(simres, levels = FALSE, market = TRUE)"
+    "market_summary <- trade::summary(simres, levels = FALSE, market = TRUE)"
   }
 
   c(
@@ -146,7 +114,7 @@ tradeTemplateCode <- function(type){
     market_summary_code,
     '',
     '## Details Tab Results:',
-    paste0('trade::summary(simres, revenue = ', revenue_code,
+    paste0('details <- trade::summary(simres, revenue = ', revenue_code,
            ', levels = FALSE, market = FALSE)'),
     '',
     '## Elasticities Tab Results (Pre-policy Only):',
@@ -154,7 +122,14 @@ tradeTemplateCode <- function(type){
     'trade::elast(simres, preMerger = TRUE, market = FALSE)',
     '',
     '## Diagnostics Tab Results:',
-    'trade::calcDiagnostics(simres)',
+    paste0("trade_diagnostics <- ", paste(deparse(trade_diagnostics), collapse = "\n")),
+    paste0("diagnostics <- trade_diagnostics(simres, simdata, ",
+           if (known_elast) "calibration_args$mktElast" else "NA_real_",
+           ", revenue = ", spec$demand_id %in% c("ces", "aids"),
+           ", homogeneous = ", is_cournot_matrix, ")"),
+    "print(diagnostics)",
+    'checks <- trade::checkEquilibrium(simres)',
+    'print(checks)',
     ''
   )
 }

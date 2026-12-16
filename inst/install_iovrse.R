@@ -2,15 +2,15 @@
 # CmdStan itself, compilers, Git checkouts and research environments are not
 # prerequisites for the supplied-state/deterministic examples.
 .iovrse_packages <- list(
-  antitrust = list(ref = "master", version = "0.99.43.9000", deps = character(),
+  antitrust = list(ref = "master", version = "1.0.1", deps = character(),
     cran = c(BB = "0", numDeriv = "0", nleqslv = "0", SQUAREM = "0")),
-  coordination = list(ref = "main", version = "0.1.0", deps = "antitrust", cran = character()),
-  trade = list(ref = "master", version = "0.9.0", deps = c("antitrust", "coordination"), cran = character()),
+  coordination = list(ref = "main", version = "0.1.1", deps = "antitrust", cran = character()),
+  trade = list(ref = "master", version = "0.9.1", deps = c("antitrust", "coordination"), cran = character()),
   vertical = list(ref = "main", version = "0.3.0", deps = "antitrust", cran = c(MASS = "0")),
   financial = list(ref = "main", version = "0.1.0", deps = "antitrust", cran = c(cubature = "0", dplyr = "0")),
   antitrustBayes = list(ref = "main", version = "0.3.0.9002", deps = c("antitrust", "coordination"),
     cran = c(cmdstanr = "0.9.0", bridgesampling = "1.1.0", digest = "0", posterior = "0", loo = "2.5.0")),
-  competitiontoolbox = list(ref = "master", version = "0.9.0", deps = c("antitrust", "trade", "vertical"),
+  competitiontoolbox = list(ref = "master", version = "0.9.1", deps = c("antitrust", "trade", "vertical"),
     cran = c(shiny = "0", rhandsontable = "0", bslib = "0", ggplot2 = "0")))
 
 .iovrse_order <- function(packages) {
@@ -87,6 +87,18 @@
   list(version = NA_character_, library = NA_character_)
 }
 
+# Some development builds predate the shared API but have the same version.
+# Inspect the installed namespace metadata without loading a stale namespace.
+.iovrse_has_api <- function(package, lib) {
+  if (!package %in% c("antitrust", "coordination", "trade", "vertical")) return(TRUE)
+  path <- file.path(lib, package, "Meta", "nsInfo.rds")
+  if (!file.exists(path)) return(FALSE)
+  ns <- tryCatch(readRDS(path), error = function(e) NULL)
+  spec <- if (package == "coordination") "coordination_role_spec" else paste0(package, "_model_spec")
+  "calibrate_model" %in% ns$exports &&
+    any(ns$S3methods[, 1L] == "calibrate_model" & ns$S3methods[, 2L] == spec)
+}
+
 # Pure planning does not create a library, load packages or contact repositories.
 iovrse_install_plan <- function(packages = names(.iovrse_packages), lib = .libPaths()[1L],
                                 visible = .libPaths()) {
@@ -95,6 +107,14 @@ iovrse_install_plan <- function(packages = names(.iovrse_packages), lib = .libPa
   installed <- vapply(resolved, `[[`, character(1), "version")
   minimum <- vapply(.iovrse_packages[order], `[[`, character(1), "version")
   keep <- mapply(.iovrse_satisfies, installed, minimum)
+  for (i in which(keep)) {
+    if (!.iovrse_has_api(order[[i]], resolved[[i]]$library)) {
+      if (utils::compareVersion(installed[[i]], minimum[[i]]) > 0L)
+        stop("Newer ", order[[i]], " lacks calibrate_model(). Select a compatible library ",
+             "to avoid a downgrade.", call. = FALSE)
+      keep[[i]] <- FALSE
+    }
+  }
   data.frame(Package = order, Required = minimum, Installed = installed,
     Action = ifelse(keep, "keep", "install"),
     Library = ifelse(keep, vapply(resolved, `[[`, character(1), "library"), lib),
@@ -107,15 +127,22 @@ iovrse_install_plan <- function(packages = names(.iovrse_packages), lib = .libPa
     dependencies = NA, quiet = quiet)
 }
 
-.iovrse_install_remote <- function(package, ref, lib, quiet) {
+.iovrse_install_remote <- function(package, ref, lib, quiet, build_vignettes) {
   # Dependencies are resolved above. Never let a sibling's older Remotes SHA
   # replace a newer, already verified cohort package.
   remotes::install_github(paste0("luciu5/", package), ref = ref, lib = lib,
-    dependencies = FALSE, upgrade = "never", build_vignettes = FALSE,
+    dependencies = FALSE, force = TRUE, upgrade = "never", build_vignettes = build_vignettes,
     build_manual = FALSE, quiet = quiet)
 }
 
-.iovrse_install_source <- function(path, lib, quiet) {
+.iovrse_install_source <- function(path, lib, quiet, build_vignettes) {
+  if (build_vignettes) {
+    build_dir <- tempfile("iovrse-build-")
+    dir.create(build_dir)
+    on.exit(unlink(build_dir, recursive = TRUE))
+    path <- pkgbuild::build(path, dest_path = build_dir, vignettes = TRUE,
+                           manual = FALSE, clean_doc = FALSE, quiet = quiet)
+  }
   # install.packages() returns NULL even after R CMD INSTALL fails. Match its
   # translated nonzero-status notice, preserving every other warning.
   marker <- "IOVRSE_INSTALL_PACKAGE_MARKER"
@@ -134,6 +161,14 @@ iovrse_install_plan <- function(packages = names(.iovrse_packages), lib = .libPa
         stop("Local source installation failed for ", path, ": ", message,
              call. = FALSE)
     })
+}
+
+.iovrse_pandoc_available <- function() rmarkdown::pandoc_available()
+
+.iovrse_has_vignettes <- function(package, lib) {
+  index <- utils::vignette(package = package, lib.loc = lib)$results
+  docs <- if (NROW(index)) paste0(index[, "Item"], ".html") else character()
+  length(docs) > 0L && all(file.exists(file.path(lib, package, "doc", docs)))
 }
 
 .iovrse_namespace <- function(package) {
@@ -164,7 +199,9 @@ install_iovrse <- function(packages = names(.iovrse_packages), lib = NULL,
                            source_root = NULL,
                            repos = c(STAN = "https://stan-dev.r-universe.dev",
                                      CRAN = "https://cloud.r-project.org"),
-                           quiet = FALSE) {
+                           quiet = FALSE, build_vignettes = TRUE) {
+  if (!identical(build_vignettes, TRUE) && !identical(build_vignettes, FALSE))
+    stop("'build_vignettes' must be TRUE or FALSE.", call. = FALSE)
   if (getRversion() < "4.1.0") stop("This cohort requires R >= 4.1.0.", call. = FALSE)
   order <- .iovrse_order(packages)
   if (!is.null(source_root)) {
@@ -204,7 +241,7 @@ install_iovrse <- function(packages = names(.iovrse_packages), lib = NULL,
       row <- plan[plan$Package == package, , drop = FALSE]
       target_version <- .iovrse_version(package, lib)
       if (row$Action == "keep" && !is.na(target_version) &&
-          !.iovrse_satisfies(target_version, row$Required))
+          (!.iovrse_satisfies(target_version, row$Required) || !.iovrse_has_api(package, lib)))
         stop("Target library shadows the selected compatible ", package,
           " with an older copy. Use a fresh library with lib=PATH, or select ",
           "the compatible dependency library: ", row$Library, call. = FALSE)
@@ -219,6 +256,11 @@ install_iovrse <- function(packages = names(.iovrse_packages), lib = NULL,
       requirements[[dependency]] <- minimum
   }
   if (length(needed) && is.null(source_root)) requirements[["remotes"]] <- "0"
+  if (length(needed) && build_vignettes) {
+    documentation <- c("knitr", "rmarkdown", "pkgbuild")
+    if ("antitrust" %in% needed) documentation <- c(documentation, "bookdown", "ggplot2")
+    requirements[setdiff(documentation, names(requirements))] <- "0"
+  }
   external <- lapply(names(requirements), .iovrse_first_visible, libraries = runtime_libraries)
   names(external) <- names(requirements)
   missing <- names(requirements)[!vapply(names(requirements), function(package)
@@ -241,14 +283,22 @@ install_iovrse <- function(packages = names(.iovrse_packages), lib = NULL,
     # Foreign packages may be loaded during another dependency's installation.
     .iovrse_check_namespace(package, resolved$version, resolved$library)
   }
+  if (length(needed) && build_vignettes && !.iovrse_pandoc_available())
+    stop("Pandoc is required to build vignettes. Install Pandoc or set build_vignettes = FALSE.",
+         call. = FALSE)
   for (package in needed) {
     if (is.null(source_root))
-      .iovrse_install_remote(package, .iovrse_packages[[package]]$ref, lib, quiet) else
-      .iovrse_install_source(file.path(source_root, package), lib, quiet)
+      .iovrse_install_remote(package, .iovrse_packages[[package]]$ref, lib, quiet, build_vignettes) else
+      .iovrse_install_source(file.path(source_root, package), lib, quiet, build_vignettes)
     if (!.iovrse_satisfies(.iovrse_version(package, lib), .iovrse_packages[[package]]$version))
       stop("Installed ", package, " does not meet the cohort minimum ",
         .iovrse_packages[[package]]$version,
         ". The compatible source release may not yet be published; do not substitute an older core.", call. = FALSE)
+    if (!.iovrse_has_api(package, lib))
+      stop("Installed ", package, " lacks calibrate_model() support. Update the source.",
+           call. = FALSE)
+    if (build_vignettes && !.iovrse_has_vignettes(package, lib))
+      stop("The installation is missing rendered vignettes for ", package, ".", call. = FALSE)
   }
   for (i in seq_len(nrow(plan))) .iovrse_load(plan$Package[[i]], plan$Library[[i]])
   # Cohort loading can import external packages that were not loaded during
@@ -256,6 +306,15 @@ install_iovrse <- function(packages = names(.iovrse_packages), lib = NULL,
   for (package in names(requirements)) {
     resolved <- .iovrse_first_visible(package, .libPaths())
     .iovrse_check_namespace(package, resolved$version, resolved$library)
+  }
+  if (build_vignettes) {
+    kept <- plan[plan$Action == "keep", , drop = FALSE]
+    documented <- mapply(.iovrse_has_vignettes, kept$Package, kept$Library,
+                         SIMPLIFY = TRUE, USE.NAMES = FALSE)
+    missing_docs <- !as.logical(documented)
+    if (any(missing_docs))
+      message("Reused compatible installations without rendered vignettes: ",
+              paste(kept$Package[missing_docs], collapse = ", "), ".")
   }
   result <- iovrse_install_plan(order, lib)
   message("Compatible R packages are available in the reported libraries. CmdStan setup is needed only for features that run Stan.")

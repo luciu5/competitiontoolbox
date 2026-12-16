@@ -63,7 +63,7 @@ jobs:
           dir.create(lib, recursive = TRUE, showWarnings = FALSE)
           install.packages(c("pkgdown", "knitr", "rmarkdown"), lib = lib)
           source("tools/install_iovrse.R")
-          install_iovrse(source_root = normalizePath(".."), lib = lib)
+          install_iovrse(source_root = normalizePath(".."), lib = lib, build_vignettes = FALSE)
       - name: Render sites and check vignette bundles
         run: Rscript --vanilla .ci/build_documentation.R .. --check
       - uses: actions/upload-artifact@v4

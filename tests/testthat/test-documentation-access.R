@@ -16,6 +16,7 @@ test_that("documentation cards mount current server outputs and online fallback"
   .ct_help_function("server.R", "reference_panel", env)
   env$get_vignette_link <- function(...) NULL
   for (case in list(c("antitrust", "Workflow", "referenceATR"),
+                    c("vertical", "linked-supply-chain-merger", "referenceVertical"),
                     c("trade", "Reference", "referenceTrade"))) {
     card <- as.character(env$documentation_page(case[1], case[3]))
     expect_match(card, paste0('id="', case[3], '"'), fixed = TRUE)
@@ -30,5 +31,6 @@ test_that("documentation cards mount current server outputs and online fallback"
   # Check the mounted navbar, not just a helper that could remain unused.
   ui <- paste(readLines(ct_app_file("ui.R")), collapse = "\n")
   expect_match(ui, 'documentation_page("antitrust", "referenceATR")', fixed = TRUE)
+  expect_match(ui, 'documentation_page("vertical", "referenceVertical")', fixed = TRUE)
   expect_match(ui, 'documentation_page("trade", "referenceTrade")', fixed = TRUE)
 })
