@@ -8,3 +8,6 @@
 ^competitiontoolbox_.*[.]tar[.]gz$
 ^\.Rcheck$
 ^[.]github$
+^[.]git$
+^inst/ct_shiny/rsconnect$
+^inst/ct_shiny/www/Thumbs[.]db$
