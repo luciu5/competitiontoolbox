@@ -10,8 +10,8 @@
 #'   \item{Cut_type}{Firm Count, HHI, Delta HHI, UPP, CMCR, Harm2nd}
 #'   \item{Cut_value}{axis units depending on Cut_type}
 #'   \item{shareOutThresh}{outside share threshold in percent (20--70)}
-#'   \item{Supply}{pooled, bertrand, cournot, auction, bargaining}
-#'   \item{Demand}{pooled, log, logit, aids, ces, linear}
+#'   \item{Supply}{Pooled, bertrand, cournot, auction, bargaining}
+#'   \item{Demand}{Pooled, log, logit, aids, ces, linear}
 #'   \item{high_wisk}{upper boxplot whisker}
 #'   \item{low_wisk}{lower boxplot whisker}
 #'   \item{pct25}{25th percentile boxplot line}
@@ -46,9 +46,9 @@
 #' @format A data frame with 210 rows and 10 variables
 #' \describe{
 #'   \item{Demand}{log, logit, aids, ces, linear}
-#'   \item{Model}{cournot:log, cournot: linear, bertrand:aids, bertrand:logit, bertrand:ces, auction:logit}
-#'   \item{Outcome}{post-Merger index of interest (Industry Price Change (percent), Merging Party Price Change (percent), Consumer Harm (dollars), Producer Benefit (dollars), Net Harm (dollars)}
-#'   \item{Supply}{bertrand, cournot, auction}
+#'   \item{Model}{cournot:log, cournot:linear, bertrand:aids, bertrand:logit, bertrand:ces, auction:logit, bargaining:logit}
+#'   \item{Outcome}{Industry Price Change (percent), Merging Party Price Change (percent), Consumer Harm (dollars), Producer Benefit (dollars), Net Harm (dollars)}
+#'   \item{Supply}{bertrand, cournot, auction, bargaining}
 #'   \item{high_wisk}{upper boxplot whisker}
 #'   \item{low_wisk}{lower boxplot whisker}
 #'   \item{pct25}{25th percentile boxplot line}
@@ -67,7 +67,7 @@
 #'
 #' @format A data frame with 30 rows and 3 variables
 #' \describe{
-#'   \item{Outcome}{post-Merger indice of interest (Industry Price Change (percent), Merging Party Price Change (percent), Consumer Harm (dollars), Producer Benefit (dollars), Net Harm (dollars)}
+#'   \item{Outcome}{Industry Price Change (percent), Merging Party Price Change (percent), Consumer Harm (dollars), Producer Benefit (dollars), Net Harm (dollars)}
 #'   \item{Cnt}{number of horizontal merger simulations}
 #'   \item{shareOutThresh}{outside share threshold in percent (20--70)}
 #' }

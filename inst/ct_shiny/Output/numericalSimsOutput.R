@@ -1,3 +1,11 @@
+# Keep median and box lines equally thick across ggplot2 versions.
+simulation_boxplot <- function() {
+  if ("median.linewidth" %in% names(formals(geom_boxplot))) {
+    geom_boxplot(stat = "identity", linewidth = 0.75, median.linewidth = 0.75)
+  } else {
+    geom_boxplot(stat = "identity", lwd = 0.75, fatten = 1)
+  }
+}
 
 ## Creates the graph for the Summary tab of Numerical Simulations
 # Horizontal
@@ -7,7 +15,7 @@ output$plotSumATR <- renderPlot({
   else{ylimSumATR <- c(0,350)}
 
   ggplot(data = subset(sumboxdata, Outcome == input$outcomeSumATR & shareOutThresh == input$shareOutSumATR), aes(x=Model, ymin=low_wisk,lower=pct25,middle=pct50,upper=pct75,ymax=high_wisk))+
-    geom_boxplot(stat = "identity", lwd = 0.75, fatten = 1) +
+    simulation_boxplot() +
     coord_cartesian(ylim = ylimSumATR)+
     theme_bw() + theme(plot.title = element_text(hjust = 0.5, size = 16, face = "bold"), axis.title = element_text(size = 13), axis.text.x = element_text(angle = 45, hjust = 1, size = 11, face = "bold")) +
     ylab(input$outcomeSumATR) +
@@ -22,7 +30,7 @@ output$plotSumTariffs <- renderPlot({
   else{ylimSumTariffs <- c(0,350)}  # Set scale appropriately by inspection. However, some axes seem way off, so Charles will investigate more prior to making this change...
 
   ggplot(data = subset(sumboxdata_trade, Outcome == input$outcomeSumTariffs & tariffThresh == input$tariffThreshSum), aes(x=Model, ymin=low_wisk,lower=pct25,middle=pct50,upper=pct75,ymax=high_wisk))+
-    geom_boxplot(stat = "identity", lwd = 0.75, fatten = 1) +
+    simulation_boxplot() +
     #coord_cartesian(ylim = ylimSumTariffs)+
     theme_bw() + theme(plot.title = element_text(hjust = 0.5, size = 16, face = "bold"), axis.title = element_text(size = 13), axis.text.x = element_text(angle = 45, hjust = 1, size = 11, face = "bold")) +
     ylab(input$outcomeSumTariffs) +
@@ -37,7 +45,7 @@ output$plotIndATR <- renderPlot({
 
   plotInd <- ggplot(subset(indicboxdata, Cut_type == input$indexIndATR & Supply == "Pooled" & shareOutThresh == input$shareOutIndATR),
                     aes(x=Cut_value,ymin=low_wisk,lower=pct25,middle=pct50,upper=pct75,ymax=high_wisk)) +
-    geom_boxplot(stat = "identity", lwd = 0.75, fatten = 1) +
+    simulation_boxplot() +
     coord_cartesian(ylim = c(0,30)) + theme_bw() +
     xlab(input$indexIndATR) + ylab("Industry Price Change (%)") +
     theme(plot.title = element_text(hjust = 0.5, size = 16, face = "bold"), axis.text.y = element_text(size=11), axis.title = element_text(size=13), axis.text.x = element_text(angle = 45,hjust = 1, size = 12)) +
@@ -49,7 +57,7 @@ output$plotIndATR <- renderPlot({
   plot(plotInd)
 
   if (input$pooledIndATR == "By Demand Model") {
-    plotInd %+% subset(indicboxdata, Cut_type == input$indexIndATR & shareOutThresh == input$shareOutIndATR & !Supply == "Pooled") +
+    plotInd + subset(indicboxdata, Cut_type == input$indexIndATR & shareOutThresh == input$shareOutIndATR & !Supply == "Pooled") +
       facet_wrap(Supply~Demand,scales = "fixed",nrow=1) + theme(axis.text.y  = element_text(size=7))
   }
 })

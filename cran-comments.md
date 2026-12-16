@@ -1,22 +1,37 @@
 ## competitiontoolbox 0.7.5
 
-This is a proposed return from the archive. Version 0.7.4 was archived
-on 2026-09-17 after the model registry test failed on r-oldrel-macos-arm64.
-The Cournot calibration in antitrust could evaluate its objective at
-a zero denominator. Version 0.99.36 of antitrust scales the optimization
-and keeps slope and cost bounds away from the singularity.
+Please restore competitiontoolbox to CRAN. Version 0.7.4 was archived on
+2026-09-17 after the model registry test failed on r-oldrel-macos-arm64.
+The archived report also flagged ATLAS, MKL and noLD.
 
-The GUI requires antitrust >= 0.99.36 and trade >= 0.8.7. Both must be
-available on CRAN before resubmission. The test suite exercises all 34
-registered configurations and executes generated R code for mergers,
-vertical supply chains, tariffs and quotas. All 366 expectations passed
-on Linux. There is no standalone vignette in this package.
+The Cournot calibration could pass a non-finite objective to L-BFGS-B.
+This release requires antitrust >= 0.99.36, which rescales the optimization
+and avoids singular parameter values. It also requires trade >= 0.8.7
+for unlimited quotas. Both versions are available from CRAN.
 
-## Verification on 2026-12-16
+The tests run all 34 model configurations, check Cournot prices and
+quantities, and execute generated R examples for horizontal and vertical
+mergers, tariffs and quotas. The package has no standalone vignette.
 
-R-devel r91103, Debian 13, x86_64. R CMD check --as-cran with online
-incoming checks enabled. No errors or warnings. The sole incoming note identifies the archived package as a new submission.
+## Checks on 2026-12-16
 
-Tested archive SHA-256
+R-hub ran R CMD check --as-cran --no-manual with antitrust 0.99.36
+and trade 0.8.7 from CRAN. All 366 expectations passed on each of
+the following systems.
 
-`2c92e8cfd4acbbbd6d495d08ec2fee28bd4ceb40a57345c7dc9598435beb3ff0`
+- Linux R-devel r91103 with online incoming checks enabled. The only
+  NOTE identified this as a new submission of an archived package.
+- R-devel with ATLAS, Intel MKL and no long double. All three checks
+  returned OK.
+- Windows R 4.6.2 returned OK.
+- macOS ARM64 with R 4.5.3 (oldrel) returned OK.
+
+R 4.6.2 on Ubuntu 22.04, x86_64. R CMD check --as-cran on the submission
+archive passed all 366 expectations and the PDF and HTML manual checks.
+There were no errors or warnings. Remote incoming checks were disabled
+locally because DNS was unavailable. The sole NOTE concerned system clock
+verification.
+
+## Source archive SHA-256
+
+`b4f41028b5a96e0f743698cb67b9591d175ba3a56f64bb3dd69c37436af842e8`
