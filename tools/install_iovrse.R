@@ -94,6 +94,13 @@
   path <- file.path(lib, package, "Meta", "nsInfo.rds")
   if (!file.exists(path)) return(FALSE)
   ns <- tryCatch(readRDS(path), error = function(e) NULL)
+  # Early 1.0.1 builds export the same generics but lack quantity checks
+  # and path dispatch. Only distinguish this ambiguous version on disk.
+  if (package == "antitrust" && identical(.iovrse_version(package, lib), "1.0.1")) {
+    collate <- tryCatch(read.dcf(file.path(lib, package, "DESCRIPTION"),
+                                 fields = "Collate")[[1L]], error = function(e) NA_character_)
+    if (!isTRUE(grepl("QuantityEquilibrium.R", collate, fixed = TRUE))) return(FALSE)
+  }
   spec <- if (package == "coordination") "coordination_role_spec" else paste0(package, "_model_spec")
   "calibrate_model" %in% ns$exports &&
     any(ns$S3methods[, 1L] == "calibrate_model" & ns$S3methods[, 2L] == spec)
@@ -295,7 +302,7 @@ install_iovrse <- function(packages = names(.iovrse_packages), lib = NULL,
         .iovrse_packages[[package]]$version,
         ". The compatible source release may not yet be published; do not substitute an older core.", call. = FALSE)
     if (!.iovrse_has_api(package, lib))
-      stop("Installed ", package, " lacks calibrate_model() support. Update the source.",
+      stop("Installed ", package, " lacks calibrate_model() support or required equilibrium checks. Update the source.",
            call. = FALSE)
     if (build_vignettes && !.iovrse_has_vignettes(package, lib))
       stop("The installation is missing rendered vignettes for ", package, ".", call. = FALSE)

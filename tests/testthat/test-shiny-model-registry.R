@@ -310,21 +310,24 @@ test_that("antitrust route preserves an independently anchored price/share outco
     mcDelta = rep(0, nrow(data))
   ))
 
-  expect_equal(ct_numeric(antitrust::calcPrices(result, preMerger = FALSE)),
-               c(10.7275782286253, 11.0216125260618,
-                 10.1621583741652, 10.1621583741652),
-               tolerance = 1e-8)
+  # The macOS solver differs from the stored solution by up to 5.9e-7
+  # price units and 6.8e-8 share points. Bound each component in its own
+  # units and retain the tighter same-platform constructor comparisons.
+  prices <- ct_numeric(antitrust::calcPrices(result, preMerger = FALSE))
+  expected_prices <- c(10.7275782286253, 11.0216125260618,
+                       10.1621583741652, 10.1621583741652)
+  expect_length(prices, length(expected_prices))
+  expect_lt(max(abs(prices - expected_prices)), 1e-6)
   expect_equal(
     ct_numeric(antitrust::calcPrices(result, preMerger = FALSE)),
     ct_numeric(antitrust::calcPrices(direct, preMerger = FALSE)),
     tolerance = 1e-8
   )
-  expect_equal(
-    ct_numeric(antitrust::calcShares(result, preMerger = FALSE)),
-    c(.286269634172035, .182807654101367, .195006845930099,
-      .0975034229650493),
-    tolerance = 1e-8
-  )
+  shares <- ct_numeric(antitrust::calcShares(result, preMerger = FALSE))
+  expected_shares <- c(.286269634172035, .182807654101367,
+                       .195006845930099, .0975034229650493)
+  expect_length(shares, length(expected_shares))
+  expect_lt(max(abs(shares - expected_shares)), 1e-7)
   expect_equal(
     ct_numeric(antitrust::calcShares(result, preMerger = FALSE)),
     ct_numeric(antitrust::calcShares(direct, preMerger = FALSE)),

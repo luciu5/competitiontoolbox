@@ -105,6 +105,20 @@ local({
     fails(e$install_iovrse('antitrustBayes',lib=target,quiet=TRUE,build_vignettes=FALSE),'Restart R')
     stopifnot(!length(e$calls))
   }
+  # A pre-dispatch 1.0.1 passes the generic export test but silently loses
+  # quantity and vertical diagnostics. Refresh only the older build.
+  probe <- file.path(fixture, 'probe')
+  meta <- file.path(probe, 'antitrust', 'Meta')
+  dir.create(meta, recursive = TRUE)
+  saveRDS(list(exports = 'calibrate_model',
+               S3methods = matrix(c('calibrate_model', 'antitrust_model_spec'), nrow = 1)),
+          file.path(meta, 'nsInfo.rds'))
+  for (current in c(FALSE, TRUE)) {
+    writeLines(c('Package: antitrust', 'Version: 1.0.1',
+                 if (current) "Collate: 'Equilibrium.R' 'QuantityEquilibrium.R'"
+                 else "Collate: 'Equilibrium.R'"), file.path(dirname(meta), 'DESCRIPTION'))
+    stopifnot(identical(original$.iovrse_has_api('antitrust', probe), current))
+  }
   # A deleted ordinary dependency can still be repaired without reinstalling fits/packages.
   e <- fresh()
   e$set_version('antitrust', '1.0.1')
