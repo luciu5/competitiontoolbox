@@ -202,7 +202,43 @@ shinyServer(function(input, output, session) {
                         selected = paste0(panel, suffix))
     })
 
+    saved_runs <- reactiveVal(list())
+    observeEvent(input$clearComparison, saved_runs(list()))
+    comparison_data_table <- reactive({
+      runs <- saved_runs()
+      validate(need(length(runs) > 0, "Save a simulation to see its predictions."))
+      antitrust::compare(runs, market = !isTRUE(input$comparisonProducts),
+        reference = if (identical(input$comparisonReference, "initial")) "initial" else "final")
+    })
+    output$comparisonTable <- renderTable({
+      tab <- as.data.frame(comparison_data_table())
+      tab[c("object", "model", "step", "tier", "entity_id", "outcome", "unit",
+            "pre", "post", "delta", "pct", "reason")]
+    }, digits = 4)
+    output$exportComparison <- downloadHandler(
+      filename = function() "comparison.csv",
+      content = function(file) utils::write.csv(comparison_data_table(), file, row.names = FALSE)
+    )
+
     bind_equilibrium <- function(state, suffix = "") {
+      force(suffix)
+      observeEvent(input[[paste0("saveComparison", suffix)]], {
+        req(state$sim)
+        run <- state$sim
+        problem <- tryCatch({
+          antitrust::compare(run, reference = "final")
+          NULL
+        }, error = conditionMessage)
+        if (!is.null(problem)) {
+          showNotification(problem, type = "error")
+          return()
+        }
+        runs <- saved_runs()
+        label <- paste(if (nzchar(suffix)) suffix else "Horizontal", length(runs) + 1L)
+        runs[[label]] <- run
+        saved_runs(runs)
+        showNotification(paste("Saved", label, "in Compare"))
+      })
       force(state)
       output[[paste0("equilibrium", suffix)]] <- renderTable({
         req(state$sim)

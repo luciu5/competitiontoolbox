@@ -2,15 +2,15 @@
 # CmdStan itself, compilers, Git checkouts and research environments are not
 # prerequisites for the supplied-state/deterministic examples.
 .iovrse_packages <- list(
-  antitrust = list(ref = "master", version = "1.0.1", deps = character(),
+  antitrust = list(ref = "master", version = "1.0.1.9001", deps = character(),
     cran = c(BB = "0", numDeriv = "0", nleqslv = "0", SQUAREM = "0")),
-  coordination = list(ref = "main", version = "0.1.1", deps = "antitrust", cran = character()),
-  trade = list(ref = "master", version = "0.9.1", deps = c("antitrust", "coordination"), cran = character()),
-  vertical = list(ref = "main", version = "0.3.0", deps = "antitrust", cran = c(MASS = "0")),
-  financial = list(ref = "main", version = "0.1.0", deps = "antitrust", cran = c(cubature = "0", dplyr = "0")),
-  antitrustBayes = list(ref = "main", version = "0.3.0.9002", deps = c("antitrust", "coordination"),
+  coordination = list(ref = "main", version = "0.1.1.9001", deps = "antitrust", cran = character()),
+  trade = list(ref = "master", version = "0.9.1.9001", deps = c("antitrust", "coordination"), cran = character()),
+  vertical = list(ref = "main", version = "0.3.1.9001", deps = "antitrust", cran = c(MASS = "0")),
+  financial = list(ref = "main", version = "0.2.0.9001", deps = "antitrust", cran = c(cubature = "0", dplyr = "0")),
+  antitrustBayes = list(ref = "main", version = "0.3.0.9003", deps = c("antitrust", "coordination"),
     cran = c(cmdstanr = "0.9.0", bridgesampling = "1.1.0", digest = "0", posterior = "0", loo = "2.5.0")),
-  competitiontoolbox = list(ref = "master", version = "0.9.1", deps = c("antitrust", "trade", "vertical"),
+  competitiontoolbox = list(ref = "master", version = "0.9.1.9001", deps = c("antitrust", "trade", "vertical"),
     cran = c(shiny = "0", rhandsontable = "0", bslib = "0", ggplot2 = "0")))
 
 .iovrse_order <- function(packages) {

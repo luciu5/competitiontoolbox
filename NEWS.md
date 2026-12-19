@@ -1,3 +1,7 @@
+# competitiontoolbox 0.9.1.9001
+
+- Save solved simulations in the current Shiny session and compare or export their predictions.
+
 # competitiontoolbox 0.9.1
 
 - Use the shared iovrse calibration and counterfactual APIs for all 34 existing configurations. Refresh outdated builds that share a version number with the new API.

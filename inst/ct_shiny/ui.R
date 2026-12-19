@@ -13,7 +13,8 @@ equilibrium_panel <- function(suffix) {
     h4("Equilibrium checks"),
     helpText("Each row reports a check of the baseline (pre) or simulated market (post).",
              "Review any fail status. Checks marked not_run or unavailable give no verdict."),
-    tableOutput(paste0("equilibrium", suffix))
+    tableOutput(paste0("equilibrium", suffix)),
+    actionButton(paste0("saveComparison", suffix), "Save for comparison")
   )
 }
 
@@ -777,6 +778,18 @@ bslib::page_navbar(
     bslib::nav_panel("Horizontal Mergers", horizontal_numerical_page()),
     bslib::nav_panel("Vertical Mergers", vertical_numerical_page()),
     bslib::nav_panel("Tariffs", tariff_numerical_page())
+  ),
+  bslib::nav_panel("Compare",
+    h2("Compare saved simulations"),
+    helpText("Save runs below their equilibrium checks. Saved results last until you clear them or end this session."),
+    helpText("Final prices use each run's own sales mix. Welfare changes use each run's initial market. Check units before comparing markets."),
+    radioButtons("comparisonReference", "Report",
+      c("Final predictions" = "final", "Changes from initial market" = "initial"),
+      inline = TRUE),
+    checkboxInput("comparisonProducts", "Show products"),
+    actionButton("clearComparison", "Clear saved runs"),
+    downloadButton("exportComparison", "Download CSV"),
+    tableOutput("comparisonTable")
   ),
   bslib::nav_panel("Other Resources", other_resources_page())
 )

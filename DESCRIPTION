@@ -1,7 +1,7 @@
 Package: competitiontoolbox
 Type: Package
 Title: A Graphical User Interface for Antitrust and Trade Practitioners
-Version: 0.9.1
+Version: 0.9.1.9001
 Date: 2026-12-16
 Authors@R: c(person("Charles", "Taragin", email = "ctaragin+competitiontoolbox@gmail.com",
                   role = c("aut", "cre")),
@@ -13,11 +13,11 @@ Authors@R: c(person("Charles", "Taragin", email = "ctaragin+competitiontoolbox@g
 Author: Charles Taragin [aut, cre], Kenneth Rios [aut], Paulette Wolak [ctb]
 Maintainer: Charles Taragin <ctaragin+competitiontoolbox@gmail.com>
 Depends: R (>= 4.1.0), shiny, rhandsontable
-Imports: antitrust (>= 1.0.1), bslib, ggplot2, trade (>= 0.9.1), vertical (>= 0.3.0)
-Remotes: luciu5/antitrust@4230a7086967dc437b748b2917da8f0db1af6d0b,
-    luciu5/coordination@3817f7c46408407732f098764f86edb8373411c7,
-    luciu5/trade@a76a808d5ef3374ae908bb2c42c359c95e5b9ea3,
-    luciu5/vertical@c6e06edfc7c66819012f6af6b5e49827af3fdaae
+Imports: antitrust (>= 1.0.1.9001), bslib, ggplot2, trade (>= 0.9.1.9001), vertical (>= 0.3.1.9001)
+Remotes: luciu5/antitrust@9555d99279fe352a15050d5c5c677947dda55d41,
+    luciu5/coordination@387df4334c22509c5a64ecaea53eedce162348f0,
+    luciu5/trade@f54c58a2f56ab577b0ee5fd71671749bd252569c,
+    luciu5/vertical@3121bd2514d20c37f65e6297859f736d64b13a74
 Description: A graphical user interface for simulating the effects of horizontal and vertical mergers, tariffs, and quotas under an
              assortment of different economic models. The interface is powered by the 'Shiny' web application framework from
              'RStudio'. Vertical merger simulations are provided by the 'vertical' package.
