@@ -24,3 +24,10 @@ Run the checkout regression fixtures without network access:
 ```sh
 bash .ci/test-public-dependency-checkout.sh
 ```
+
+Both the workflow and the offline fixtures source `.ci/dependency-refs.sh`.
+The same parser checks automatic release pins and explicit certification
+candidates. The pinned ioverse action verifies the checkout, loaded version,
+minimum version and required exports before the toolbox build. The minimum
+for coordination comes from the selected trade DESCRIPTION because trade
+imports coordination. The other three minima come from this package.

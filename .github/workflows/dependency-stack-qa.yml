@@ -105,27 +105,6 @@ jobs:
           r-version: release
           use-public-rspm: true
 
-      - name: Validate dependency refs for release certification
-        shell: bash
-        run: |
-          set -euo pipefail
-          if [[ "$RELEASE_CERTIFICATION" == true ]]; then
-            for item in "antitrust:$ANTITRUST_RELEASE_SHA" "coordination:$COORDINATION_RELEASE_SHA" "trade:$TRADE_RELEASE_SHA" "vertical:$VERTICAL_RELEASE_SHA"; do
-              name="${item%%:*}"
-              sha="${item#*:}"
-              if [[ ! "$sha" =~ ^[[:xdigit:]]{40}$ ]]; then
-                echo "Release certification requires an explicit full 40-character ${name} SHA; development refs are not accepted." >&2
-                exit 1
-              fi
-            done
-            {
-              echo "ANTITRUST_REF=$ANTITRUST_RELEASE_SHA"
-              echo "COORDINATION_REF=$COORDINATION_RELEASE_SHA"
-              echo "TRADE_REF=$TRADE_RELEASE_SHA"
-              echo "VERTICAL_REF=$VERTICAL_RELEASE_SHA"
-            } >> "$GITHUB_ENV"
-          fi
-
       - name: Initialize isolated library and provenance
         shell: bash
         run: |
@@ -137,38 +116,8 @@ jobs:
           LOG_ROOT="$ci_root/logs"
           PROVENANCE_FILE="$ci_root/provenance.txt"
 
-          # Release branches, master pushes and master-targeted PRs, and scheduled runs
-          # read exact dependency pins from DESCRIPTION.
-          if [[ "$GITHUB_EVENT_NAME" == schedule ||
-                ( "$GITHUB_EVENT_NAME" == push && ( "$GITHUB_REF" == refs/heads/release/* || "$GITHUB_REF" == refs/heads/master ) ) ||
-                ( "$GITHUB_EVENT_NAME" == pull_request && ( "${GITHUB_HEAD_REF:-}" == release/* || "${GITHUB_BASE_REF:-}" == release/* || "${GITHUB_BASE_REF:-}" == master ) ) ]]; then
-            mapfile -t release_refs < <(Rscript --vanilla - <<'RSCRIPT'
-          desc <- read.dcf("DESCRIPTION")[1L, ]
-          entries <- trimws(strsplit(desc[["Remotes"]], ",", fixed = TRUE)[[1L]])
-          expected <- c("antitrust", "coordination", "trade", "vertical")
-          parsed <- lapply(entries, function(entry) {
-            match <- regexec("^luciu5/([^/@]+)@([[:xdigit:]]{40})$", entry, perl = TRUE)
-            parts <- regmatches(entry, match)[[1L]]
-            if (length(parts) != 3L) stop("Malformed or mutable DESCRIPTION Remote: ", entry)
-            setNames(tolower(parts[3L]), parts[2L])
-          })
-          actual <- unlist(parsed, use.names = TRUE)
-          if (length(actual) != length(expected) || !setequal(names(actual), expected) ||
-              anyDuplicated(names(actual))) {
-            stop("competitiontoolbox DESCRIPTION must pin exactly antitrust, coordination, trade, and vertical")
-          }
-          cat(paste(actual[expected], collapse = "\n"), "\n", sep = "")
-          RSCRIPT
-            )
-            if [[ "${#release_refs[@]}" -ne 4 ]]; then
-              echo "Could not resolve exact release dependency pins from DESCRIPTION" >&2
-              exit 1
-            fi
-            ANTITRUST_REF="${release_refs[0]}"
-            COORDINATION_REF="${release_refs[1]}"
-            TRADE_REF="${release_refs[2]}"
-            VERTICAL_REF="${release_refs[3]}"
-          fi
+          source .ci/dependency-refs.sh
+          select_dependency_refs
           mkdir -p "$R_LIBS_USER" "$SOURCE_ROOT" "$BUILD_ROOT" "$LOG_ROOT"
           {
             echo "R_LIBS_USER=$R_LIBS_USER"
@@ -213,73 +162,11 @@ jobs:
           esac
           echo "COMPETITIONTOOLBOX_TEST_TIER=$TEST_TIER" >> "$GITHUB_ENV"
 
-          # Clone without a checkout, resolve the bootstrap ref or explicit
-          # certification SHA to a commit, then detach at that commit. Every
-          # resolved SHA is recorded for auditability.
-          clone_at_ref() {
-            local repository="$1"
-            local requested_ref="$2"
-            local destination="$3"
-            local commit=""
-            local candidate=""
-
-            git clone --quiet --no-checkout --filter=blob:none \
-              "https://github.com/${repository}.git" "$destination"
-
-            # A no-checkout clone stores branches under origin/*, while a
-            # commit or tag may resolve directly.  Try each supported form.
-            for candidate in \
-              "$requested_ref" \
-              "refs/remotes/origin/${requested_ref#refs/heads/}" \
-              "refs/tags/${requested_ref#refs/tags/}"; do
-              if commit="$(git -C "$destination" rev-parse --verify \
-                  --end-of-options "${candidate}^{commit}" 2>/dev/null)"; then
-                break
-              fi
-              commit=""
-            done
-
-            if [[ -z "$commit" ]]; then
-              echo "Cannot resolve $repository ref '$requested_ref'" >&2
-              exit 1
-            fi
-
-            git -C "$destination" checkout --quiet --detach "$commit"
-            local resolved_sha
-            resolved_sha="$(git -C "$destination" rev-parse --verify HEAD)"
-            test "$resolved_sha" = "$commit"
-            printf '%s' "$resolved_sha"
-          }
-
+          source .ci/dependency-refs.sh
           ANTITRUST_SHA="$(clone_at_ref luciu5/antitrust "$ANTITRUST_REF" "$SOURCE_ROOT/antitrust")"
           COORDINATION_SHA="$(clone_at_ref luciu5/coordination "$COORDINATION_REF" "$SOURCE_ROOT/coordination")"
           TRADE_SHA="$(clone_at_ref luciu5/trade "$TRADE_REF" "$SOURCE_ROOT/trade")"
           VERTICAL_SHA="$(clone_at_ref luciu5/vertical "$VERTICAL_REF" "$SOURCE_ROOT/vertical")"
-          if [[ "$RELEASE_CERTIFICATION" == true ]]; then
-            if [[ "$ANTITRUST_SHA" != "${ANTITRUST_REF,,}" || "$COORDINATION_SHA" != "${COORDINATION_REF,,}" || "$TRADE_SHA" != "${TRADE_REF,,}" || "$VERTICAL_SHA" != "${VERTICAL_REF,,}" ]]; then
-              echo "A checked-out dependency SHA differs from its explicit release candidate input" >&2
-              exit 1
-            fi
-            Rscript --vanilla - "${ANTITRUST_SHA,,}" "${COORDINATION_SHA,,}" "${TRADE_SHA,,}" "${VERTICAL_SHA,,}" <<'RSCRIPT'
-          args <- commandArgs(trailingOnly = TRUE)
-          desc <- read.dcf("DESCRIPTION")[1L, ]
-          entries <- trimws(strsplit(desc[["Remotes"]], ",", fixed = TRUE)[[1L]])
-          parsed <- lapply(entries, function(entry) {
-            match <- regexec("^luciu5/([^/@]+)@([[:xdigit:]]{40})$", entry, perl = TRUE)
-            parts <- regmatches(entry, match)[[1L]]
-            if (length(parts) != 3L) stop("Malformed or mutable DESCRIPTION Remote: ", entry)
-            setNames(tolower(paste0("luciu5/", parts[2L], "@", parts[3L])), parts[2L])
-          })
-          actual <- unlist(parsed, use.names = TRUE)
-          names <- c("antitrust", "coordination", "trade", "vertical")
-          expected <- setNames(paste0("luciu5/", names, "@", tolower(args[1:4])), names)
-          if (length(actual) != length(expected) || !setequal(names(actual), names(expected)) ||
-              any(actual[names(expected)] != expected)) {
-            stop("DESCRIPTION Remotes do not match the four exact release candidate SHAs")
-          }
-          RSCRIPT
-          fi
-
           {
             echo "resolved_antitrust_sha=$ANTITRUST_SHA"
             echo "resolved_coordination_sha=$COORDINATION_SHA"
@@ -420,11 +307,49 @@ jobs:
           # checkout, in dependency order. No Remotes-aware installer runs.
           install_source antitrust "$ANTITRUST_SRC"
           install_source coordination "$COORDINATION_SRC"
-          Rscript -e 'required <- c("stackelberg_logit_h", "stackelberg_ces_multipliers"); missing <- setdiff(required, getNamespaceExports("coordination")); if (length(missing)) stop(sprintf("coordination ref %s resolved to %s and does not export %s; for release certification set coordination_ref to the full SHA that includes these public helpers", Sys.getenv("COORDINATION_REF"), Sys.getenv("COORDINATION_SHA"), paste(missing, collapse = ", ")), call. = FALSE)'
           install_source trade "$TRADE_SRC"
           install_source vertical "$VERTICAL_SRC"
 
-          # Build and install the same candidate archive used by all check tiers.
+      - name: Verify antitrust checkout, installation and API
+        uses: oligopod/ioverse/.github/actions/verify-dependency@7bf724fdcb82620c3696a794c95bbbb519dfb4b6
+        with:
+          package: antitrust
+          description: DESCRIPTION
+          source: ${{ env.ANTITRUST_SRC }}
+          sha: ${{ env.ANTITRUST_SHA }}
+          exports: calibrate_model
+
+      - name: Verify coordination checkout, installation and API
+        uses: oligopod/ioverse/.github/actions/verify-dependency@7bf724fdcb82620c3696a794c95bbbb519dfb4b6
+        with:
+          package: coordination
+          description: ${{ env.TRADE_SRC }}/DESCRIPTION
+          source: ${{ env.COORDINATION_SRC }}
+          sha: ${{ env.COORDINATION_SHA }}
+          exports: calibrate_model,stackelberg_logit_h,stackelberg_ces_multipliers
+
+      - name: Verify trade checkout, installation and API
+        uses: oligopod/ioverse/.github/actions/verify-dependency@7bf724fdcb82620c3696a794c95bbbb519dfb4b6
+        with:
+          package: trade
+          description: DESCRIPTION
+          source: ${{ env.TRADE_SRC }}
+          sha: ${{ env.TRADE_SHA }}
+          exports: calibrate_model
+
+      - name: Verify vertical checkout, installation and API
+        uses: oligopod/ioverse/.github/actions/verify-dependency@7bf724fdcb82620c3696a794c95bbbb519dfb4b6
+        with:
+          package: vertical
+          description: DESCRIPTION
+          source: ${{ env.VERTICAL_SRC }}
+          sha: ${{ env.VERTICAL_SHA }}
+          exports: calibrate_model
+
+      - name: Build and install the same candidate archive for all check tiers
+        shell: bash
+        run: |
+          set -euo pipefail
           mkdir -p "$BUILD_ROOT/toolbox"
           (
             cd "$BUILD_ROOT/toolbox"
@@ -445,30 +370,14 @@ jobs:
             --library="$R_LIBS_USER" "$toolbox_tarball" \
             2>&1 | tee -a "$LOG_ROOT/install-competitiontoolbox.log"
 
-          {
-            echo "installed_antitrust_version=$(Rscript -e 'cat(as.character(packageVersion("antitrust")))')"
-            echo "installed_coordination_version=$(Rscript -e 'cat(as.character(packageVersion("coordination")))')"
-            echo "installed_trade_version=$(Rscript -e 'cat(as.character(packageVersion("trade")))')"
-            echo "installed_vertical_version=$(Rscript -e 'cat(as.character(packageVersion("vertical")))')"
-            echo "installed_competitiontoolbox_version=$(Rscript -e 'cat(as.character(packageVersion("competitiontoolbox")))')"
-          } | tee -a "$PROVENANCE_FILE"
-
-          if [[ "$RELEASE_CERTIFICATION" == true ]]; then
-            Rscript --vanilla - "$ANTITRUST_SRC" "$COORDINATION_SRC" "$TRADE_SRC" "$VERTICAL_SRC" "$GITHUB_WORKSPACE" <<'RSCRIPT'
-          args <- commandArgs(trailingOnly = TRUE)
-          packages <- c("antitrust", "coordination", "trade", "vertical", "competitiontoolbox")
-          for (i in seq_along(packages)) {
-            expected <- unname(read.dcf(file.path(args[[i]], "DESCRIPTION"))[1L, "Version"])
-            actual <- unname(as.character(utils::packageVersion(packages[[i]])))
-            if (!identical(actual, expected)) stop(packages[[i]], " installed version ", actual, " differs from selected source ", expected)
+          Rscript --vanilla - <<'RSCRIPT' | tee -a "$PROVENANCE_FILE"
+          for (pkg in c("antitrust", "coordination", "trade", "vertical", "competitiontoolbox")) {
+            version <- as.character(utils::packageVersion(pkg))
+            cat("installed_", pkg, "_version=", version, "\n", sep = "")
           }
-          for (pkg in packages[1:4]) stopifnot("calibrate_model" %in% getNamespaceExports(pkg))
-          stopifnot(utils::packageVersion("antitrust") >= "1.0.1",
-                    utils::packageVersion("coordination") >= "0.1.1",
-                    utils::packageVersion("trade") >= "0.9.1",
-                    utils::packageVersion("vertical") >= "0.3.0")
+          stopifnot(as.character(utils::packageVersion("competitiontoolbox")) ==
+                      read.dcf("DESCRIPTION")[1, "Version"])
           RSCRIPT
-          fi
 
       - name: Run toolbox FAST checks
         shell: bash
