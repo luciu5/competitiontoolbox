@@ -11,10 +11,16 @@ vignette: >
 knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
 ```
 
-This guide takes you from a four-product horizontal merger in the app to a
-saved R script that reproduces it. You need basic R and the current
-`competitiontoolbox` development package and the iovrse build of
-`antitrust` 1.0.1 or later that exports `calibrate_model()`.
+If Firm1 buys Firm2, how much will shoppers pay for the same basket
+of products? Would a 4% cut in the marginal cost of Firm1's product
+change the answer?
+
+Use `competitiontoolbox` to compare merger and trade policy
+counterfactuals with a baseline market. Here we simulate a horizontal
+merger with and without cost savings in the app, then save the R code
+to reproduce a run. You need basic R, the current `competitiontoolbox`
+development package and a compatible build of `antitrust` 1.0.1 or
+later that exports `calibrate_model()`.
 
 ## Open the app and choose the question
 
@@ -39,9 +45,6 @@ explicitly, since a browser may retain earlier choices:
 | Market elasticity | -1 |
 | Competitive interaction | Bertrand |
 | Demand | logit |
-
-The question is: what happens when Firm1 acquires Firm2, leaving Firm3's
-existing two-product portfolio intact?
 
 ## Understand the input rows
 
