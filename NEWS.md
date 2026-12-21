@@ -1,3 +1,7 @@
+# competitiontoolbox 0.9.1.9002
+
+- Use the shared ioverse installer and verify the application against the selected dependency revisions.
+
 # competitiontoolbox 0.9.1.9001
 
 - Save solved simulations in the current Shiny session and compare or export their predictions.
