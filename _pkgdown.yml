@@ -1,10 +1,39 @@
+url: https://luciu5.github.io/competitiontoolbox/
 destination: .scratch/pkgdown
 template:
   bootstrap: 5
+  math-rendering: mathjax
 home:
-  links:
-  - text: Get started
-    href: articles/gui-to-r-merger.html
+  sidebar: false
+news:
+  cran_dates: false
+navbar:
+  structure:
+    left: [intro, reference, ioverse, news]
+    right: [search, github]
+  components:
+    ioverse:
+      text: ioverse
+      menu:
+      - text: Installation and checks
+        href: https://github.com/oligopod/ioverse
+      - text: antitrust
+        href: https://luciu5.github.io/antitrust/
+      - text: coordination
+        href: https://luciu5.github.io/coordination/
+      - text: trade
+        href: https://luciu5.github.io/trade/
+      - text: vertical
+        href: https://luciu5.github.io/vertical/
+      - text: financial
+        href: https://github.com/luciu5/financial#readme
+      - text: antitrustBayes
+        href: https://luciu5.github.io/antitrustBayes/
+      - text: competitiontoolbox
+        href: https://github.com/luciu5/competitiontoolbox#readme
+    intro:
+      text: Get started
+      href: articles/gui-to-r-merger.html
 articles:
 - title: Use the app
   navbar: ~
