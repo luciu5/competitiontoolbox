@@ -1,6 +1,6 @@
 Package: competitiontoolbox
 Type: Package
-Title: A Graphical User Interface for Antitrust and Trade Practitioners
+Title: A Graphical Interface for Counterfactual Analysis of Mergers and Trade Policy
 Version: 0.9.1.9002
 Date: 2026-12-16
 Authors@R: c(person("Charles", "Taragin", email = "ctaragin+competitiontoolbox@gmail.com",
@@ -18,9 +18,11 @@ Remotes: luciu5/antitrust@9b3f63335552fa6c99ccf9a83908546b66889d79,
     luciu5/coordination@269fcf4e88f9ffe9e91eea62bd0b4dee42499fac,
     luciu5/trade@91aa1573cfde83b0bcd31400dbb49c72f8d828f6,
     luciu5/vertical@c790dec420d784dfb572e98522d41c8cea5202e5
-Description: A graphical user interface for simulating the effects of horizontal and vertical mergers, tariffs, and quotas under an
-             assortment of different economic models. The interface is powered by the 'Shiny' web application framework from
-             'RStudio'. Vertical merger simulations are provided by the 'vertical' package.
+Description: Explore merger and trade policy counterfactuals in an interactive
+    'Shiny' application. Enter market data, choose a model of demand and
+    competition, and compare simulated outcomes with the baseline. The
+    application uses 'antitrust' for horizontal mergers, 'vertical' for
+    vertical mergers, and 'trade' for tariffs and quotas.
 URL: https://github.com/luciu5/competitiontoolbox
 BugReports: https://github.com/luciu5/competitiontoolbox/issues
 Suggests: testthat, knitr, rmarkdown, remotes

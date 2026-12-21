@@ -1,7 +1,10 @@
 # competitiontoolbox
 
-`competitiontoolbox` is the Shiny interface to the ioverse development
-packages. Its 34 configurations cover horizontal mergers (14), vertical
+How would a merger, tariff, or import quota change prices in your market?
+`competitiontoolbox` lets you enter market data and explore these
+counterfactuals in a Shiny app without writing R code.
+
+The app offers 34 configurations covering horizontal mergers (14), vertical
 mergers (2), tariffs (16) and quotas (2). The
 [hosted app](https://daag.shinyapps.io/ct_shiny/) and the CRAN release can
 differ from this development branch.
