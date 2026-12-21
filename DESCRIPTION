@@ -13,11 +13,11 @@ Authors@R: c(person("Charles", "Taragin", email = "ctaragin+competitiontoolbox@g
 Author: Charles Taragin [aut, cre], Kenneth Rios [aut], Paulette Wolak [ctb]
 Maintainer: Charles Taragin <ctaragin+competitiontoolbox@gmail.com>
 Depends: R (>= 4.1.0), shiny, rhandsontable
-Imports: antitrust (>= 1.0.1.9001), bslib, ggplot2, trade (>= 0.9.1.9001), vertical (>= 0.3.1.9001)
-Remotes: luciu5/antitrust@db5a0548a17099b2298c1d2cb91db9722adec259,
-    luciu5/coordination@027eaf8519af98d7e27ed1df93bd6f13778b699b,
-    luciu5/trade@f6078ad3359105da910bbb002aa428c22690a4d8,
-    luciu5/vertical@2e349d77c61e68797e23f0bf45dd4e9a15ca02c5
+Imports: antitrust (>= 1.0.1.9005), bslib, ggplot2, trade (>= 0.9.1.9001), vertical (>= 0.3.1.9001)
+Remotes: luciu5/antitrust@1c4baa9f9de56226ce51b7eb815cc9f2911c3b44,
+    luciu5/coordination@b57d19c906aa99e937e3d320eff63c0baf23656a,
+    luciu5/trade@759d391a97bc556238aeac72c246a47fa9fda94e,
+    luciu5/vertical@e43c4c431804cfc027325479d4dd3deada8b2a86
 Description: Explore merger and trade policy counterfactuals in an interactive
     'Shiny' application. Enter market data, choose a model of demand and
     competition, and compare simulated outcomes with the baseline. The
