@@ -1,6 +1,6 @@
 # competitiontoolbox
 
-`competitiontoolbox` is the Shiny interface to the iovrse development
+`competitiontoolbox` is the Shiny interface to the ioverse development
 packages. Its 34 configurations cover horizontal mergers (14), vertical
 mergers (2), tariffs (16) and quotas (2). The
 [hosted app](https://daag.shinyapps.io/ct_shiny/) and the CRAN release can
@@ -30,24 +30,24 @@ For more details concerning the numerical simulations included in the app, consu
 
 ## Installation
 
-Run the shared installer in a fresh R session:
+In a fresh R session, install from [R-universe](https://oligopod.r-universe.dev/packages).
 
 ```r
-source("https://raw.githubusercontent.com/luciu5/competitiontoolbox/master/tools/install_iovrse.R")
-install_iovrse(packages = "competitiontoolbox")
+install.packages("competitiontoolbox", repos = c(
+  oligopod = "https://oligopod.r-universe.dev",
+  CRAN = "https://cloud.r-project.org"
+))
 ```
 
-The installer brings in compatible antitrust, coordination, trade, vertical and
-GUI dependencies without replacing a newer compatible core with an older pinned
-revision. Use `install_iovrse()` for all seven iovrse packages. The installer
-builds the HTML guides with Pandoc. Set `build_vignettes = FALSE`
-to install without the rendered guides. Ordinary use needs no release SHA,
-sibling checkouts, CmdStan or TeX. See the
-[installer guide](tools/README.md) for library selection and local development.
+For GitHub development builds, use the [shared installer](https://github.com/oligopod/ioverse).
+It builds guides with Pandoc by default. Set `build_vignettes = FALSE` to skip them.
 
-Some early builds share a version number with the current API. The installer
-checks for `calibrate_model()` and refreshes those builds. Restart R before
-updating a loaded package.
+```r
+source("https://raw.githubusercontent.com/oligopod/ioverse/main/tools/install_ioverse.R")
+install_ioverse("competitiontoolbox")
+```
+
+Use `install_ioverse()` for all seven packages. Restart R before updating loaded packages.
 
 ## Usage
 ```r
@@ -66,14 +66,8 @@ to replay it in a fresh R session.
 Follow [From a merger question to reproducible R code](vignettes/gui-to-r-merger.Rmd) for a short walkthrough: verify inputs, inspect diagnostics, interpret a result, and save the copied **R Code** as a standalone script.
 
 ## Dependencies
-`antitrust` (>= 1.0.1)<br>
-`coordination` (>= 0.1.1, through `trade`)<br>
-`trade` (>= 0.9.1)<br>
-`vertical` (>= 0.3.0)<br>
-`bslib`<br>
-`ggplot2`<br>
-`shiny`<br>
-`rhandsontable`
+
+See [DESCRIPTION](DESCRIPTION) for required packages and minimum versions.
 
 ## Contributor release certification
 
