@@ -32,7 +32,7 @@ ct_shiny()
 ```
 
 This opens a browser interface. Stop the app with the R console's Stop button
-or Escape when finished. Ordinary use does not require Pandoc, TeX or CmdStan.
+or Escape when finished.
 The optional hosted app may run a different version from your installed copy.
 
 From **Introduction**, choose **Mergers > Horizontal**. Set these controls
@@ -104,10 +104,10 @@ checks <- antitrust::checkEquilibrium(simres)
 knitr::kable(checks, digits = 7)
 ```
 
-Each row in **Diagnostics** refers to the fitted baseline (`pre`) or the
+In **Diagnostics**, each row checks either the baseline (`pre`) or the
 counterfactual (`post`). A `pass` applies only to that check. Investigate any
-`fail` before using the estimates. A check marked `not_run` or `unavailable`
-provides no evidence of convergence. Read solver warnings in **Messages** as well.
+`fail` before using the estimates, and read solver warnings in **Messages**.
+Neither `not_run` nor `unavailable` gives a convergence verdict.
 
 ```{r results}
 result <- data.frame(
@@ -139,16 +139,15 @@ equals the average product price change weighted by post-merger inside shares.
 industry <- 100 * antitrust::calcPriceDelta(simres, market = TRUE, index = "paasche")
 basket <- with(result, 100 * (sum(price_post * share_post) /
                               sum(price_pre * share_post) - 1))
-stopifnot(isTRUE(all.equal(as.numeric(industry), basket)))
 c(industry_price_change_pct = industry, outside_share_post = 1 - sum(result$share_post))
 ```
 
-In **Summary**, positive **Consumer Harm** means consumers lose; a negative
-number means benefit. Positive **Producer Benefit** means producers gain.
-Parentheses report these measures as percentages of post-merger revenues.
-**Elasticities** describes modeled responses, while **Diagnostics** describes
-calibration and solution information. Neither establishes that the assumed
-conduct or demand family is correct for your case.
+In **Summary**, positive **Consumer Harm** means consumers lose and negative
+values mean they gain. Positive **Producer Benefit** means producers gain.
+The figures in parentheses express both measures as percentages of post-merger
+revenue. **Elasticities** shows modeled demand responses and **Diagnostics**
+reports calibration and solution checks. The appropriate demand and conduct
+assumptions still depend on the evidence for your market.
 
 ### Does a 4% cost cut reverse the price increase?
 
@@ -166,7 +165,6 @@ change_cut <- antitrust::counterfactual(
   costs = c(-.04, 0, 0, 0)
 )
 simcut <- antitrust::simulate(fit, change_cut)
-stopifnot(all(antitrust::checkEquilibrium(simcut, level = "full")$status == "pass"))
 
 comparison <- data.frame(
   product = simdata$product,
@@ -179,6 +177,11 @@ knitr::kable(comparison, digits = 2, row.names = FALSE,
 industry_cut <- 100 * antitrust::calcPriceDelta(simcut, market = TRUE, index = "paasche")
 round(c(merger_only_industry_pct = as.numeric(industry),
         with_4pct_cut_industry_pct = as.numeric(industry_cut)), 2)
+```
+
+```{r validate-comparisons, include=FALSE}
+stopifnot(isTRUE(all.equal(as.numeric(industry), basket)))
+stopifnot(all(antitrust::checkEquilibrium(simcut, level = "full")$status == "pass"))
 ```
 
 The 4% marginal cost saving trims Firm1's price increase on Prod1 from
