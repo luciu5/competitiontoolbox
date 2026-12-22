@@ -18,9 +18,8 @@ change the answer?
 Use `competitiontoolbox` to compare merger and trade policy
 counterfactuals with a baseline market. Here we simulate a horizontal
 merger with and without cost savings in the app, then save the R code
-to reproduce a run. You need basic R, the current `competitiontoolbox`
-development package and a compatible build of `antitrust` 1.0.1 or
-later that exports `calibrate_model()`.
+to reproduce and compare both runs. This walkthrough uses
+`competitiontoolbox` alongside `antitrust`.
 
 ## Open the app and choose the question
 
@@ -150,11 +149,43 @@ Parentheses report these measures as percentages of post-merger revenues.
 calibration and solution information. Neither establishes that the assumed
 conduct or demand family is correct for your case.
 
-As one controlled sensitivity, set Prod1's **Cost Changes** to `-.04` and rerun.
-This is a 4% reduction in marginal cost, not four price units. Keep the other
-rows unchanged. Compare the resulting prices with the original merger and
-record which input changed. Each run starts from the entered pre-merger market;
-this edit does not accumulate a second cost change on the previous run.
+### Does a 4% cost cut reverse the price increase?
+
+Now return to the opening question. In the app, set Prod1's **Cost Changes**
+to `-.04` (a 4% reduction in marginal cost, not four currency units), leave
+the other rows unchanged, and click **Simulate**. Each run starts from the
+entered pre-merger market, so editing the grid does not compound a second
+cost cut onto an earlier run.
+
+In R, apply the same change to `fit` and compare the two scenarios side by side:
+
+```{r cost-cut}
+change_cut <- antitrust::counterfactual(
+  ownership = 1 * outer(simdata$owner_post, simdata$owner_post, "=="),
+  costs = c(-.04, 0, 0, 0)
+)
+simcut <- antitrust::simulate(fit, change_cut)
+stopifnot(all(antitrust::checkEquilibrium(simcut, level = "full")$status == "pass"))
+
+comparison <- data.frame(
+  product = simdata$product,
+  merger_only_pct = 100 * as.numeric(antitrust::calcPriceDelta(simres)),
+  with_4pct_cut_pct = 100 * as.numeric(antitrust::calcPriceDelta(simcut))
+)
+knitr::kable(comparison, digits = 2, row.names = FALSE,
+             caption = "Product price changes from baseline (%)")
+
+industry_cut <- 100 * antitrust::calcPriceDelta(simcut, market = TRUE, index = "paasche")
+round(c(merger_only_industry_pct = as.numeric(industry),
+        with_4pct_cut_industry_pct = as.numeric(industry_cut)), 2)
+```
+
+The 4% marginal cost saving trims Firm1's price increase on Prod1 from
+7.28% to 5.18% and lowers the industry Paasche price increase from 5.81%
+to 5.07%, but it **reverses neither**. Under flat Logit demand the merged
+firm charges a common markup over marginal cost across Prod1 and Prod2;
+Prod1's lower price expands their combined share slightly, nudging Prod2's
+price increase up from 10.22% to 11.04%.
 
 ## Save and replay your analysis
 
@@ -175,18 +206,11 @@ package checkout:
 Rscript --vanilla /path/to/merger-example.R
 ```
 
-The copied script and **Details** both use inside-only quantity shares for
-this example. To reproduce that calculation from the full-market shares, run
-
-```{r app-details-comparison}
-raw_share_post <- antitrust::calcShares(simres, preMerger = FALSE)
-data.frame(price_post = antitrust::calcPrices(simres, preMerger = FALSE),
-           app_inside_share_post_pct = 100 * raw_share_post / sum(raw_share_post))
-```
-
-Compare unrounded R values when diagnosing discrepancies, since the screen
-rounds its tables. Save a separate script or clearly named input table
-for the cost-reduction alternative. Copy its updated R Code as well.
+Both the copied script and **Details** use the inside-only share convention
+computed in `inside_share_post_pct` above. Compare unrounded R values when
+diagnosing discrepancies, since the screen rounds its tables. Save a separate
+script or clearly named input table for the cost-reduction alternative, and
+copy its updated **R Code** as well.
 
 If the script fails, first check the **Messages** tab, your installed package
 versions, and that you copied the complete script. If a warning concerns fit,
@@ -212,5 +236,3 @@ enter tariffs as fractions of consumer price. Convert a statutory duty once
 with `trade::tariff_rate(.25)` to enter 0.20. Quotas are fractions of current
 output. A blank quota or `Inf` leaves output unlimited. The example caps the
 first two products at 75% of current output.
-These links lead to maintained source guides; they do not require building a
-website to use the package.

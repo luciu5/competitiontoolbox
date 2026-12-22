@@ -1,19 +1,16 @@
 # competitiontoolbox
 
 How would a merger, tariff, or import quota change prices in your market?
-`competitiontoolbox` lets you enter market data and explore these
-counterfactuals in a Shiny app without writing R code.
+`competitiontoolbox` gives researchers and practitioners an interactive Shiny
+interface to enter market data and explore merger and trade-policy
+counterfactuals without writing R code.
 
 The app offers 34 configurations covering horizontal mergers (14), vertical
-mergers (2), tariffs (16) and quotas (2). The
+mergers (2), tariffs (16), and quotas (2). The
 [hosted app](https://daag.shinyapps.io/ct_shiny/) and the CRAN release can
 differ from this development branch.
 
 [Release notes](NEWS.md) · [Report a bug](https://github.com/luciu5/competitiontoolbox/issues/new?template=bug_report.yml)
-
-## Why `competitiontoolbox`?
-
-`competitiontoolbox` provides researchers and practitioners with an easy-to-use interactive environment that introduces a variety of merger simulation models encountered in antitrust frameworks. The app provides a useful launching point for users interested in conducting their own merger simulation analyses.
 
 ## Features
 
@@ -72,15 +69,8 @@ Follow [From a merger question to reproducible R code](vignettes/gui-to-r-merger
 
 See [DESCRIPTION](DESCRIPTION) for required packages and minimum versions.
 
-## Contributor release certification
+## Contributors
 
-The dependency-stack workflow bootstraps from antitrust and trade `master` and
-coordination and vertical `main`, and records the resolved commit for each
-package. Select release certification and provide full 40-character SHAs for
-antitrust, coordination, trade, and vertical to validate a fixed candidate
-stack. It also checks `ci/release-dependencies.json` and the public Stackelberg
-helpers required by trade.
-
-See [application and release verification](.ci/READINESS.md) for local server
-and standalone R-code checks, the required browser interactions, and the
-distinction between a hosted CI waiver and a passing certification.
+For dependency-stack release certification, local server and R-code checks,
+and manual browser acceptance, see
+[application and release verification](.ci/READINESS.md).

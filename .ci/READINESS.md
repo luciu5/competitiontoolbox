@@ -61,4 +61,13 @@ unrounded prices/shares with the app and retain any errors and two readable
 screenshots. Also check invalid-price error recovery and the stored-results
 captions. Headless script/link tests do not certify this browser step.
 
+## Contributor release certification
+
+The dependency-stack workflow bootstraps from `antitrust` and `trade`
+`master` and `coordination` and `vertical` `main`, and records the resolved
+commit for each package. Select release certification and provide full
+40-character SHAs for `antitrust`, `coordination`, `trade`, and `vertical` to
+validate a fixed candidate stack. It also checks `ci/release-dependencies.json`
+and the public Stackelberg helpers required by `trade`.
+
 Maintainer-only rendering and build evidence: [.ci/DOCUMENTATION.md](DOCUMENTATION.md).
