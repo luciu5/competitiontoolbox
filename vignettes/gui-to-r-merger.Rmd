@@ -127,7 +127,8 @@ not sum to one across the four displayed products. The supplied input quantities
 were normalized within the inside market; the fitted outside share changes that
 denominator. `inside_share_post_pct` rescales the four displayed products to
 100% and matches the app's **Details** quantity-share convention. For example,
-raw share .28627 becomes about 37.589% within the inside market.
+Prod1's full-market share of `r sprintf('%.5f', result$share_post[1])` becomes
+`r sprintf('%.3f', result$inside_share_post_pct[1])`% within the inside market.
 
 The industry price change in **Summary** uses the Paasche price index from
 `antitrust`. It compares the cost of the post-merger basket at new and old
@@ -181,11 +182,11 @@ round(c(merger_only_industry_pct = as.numeric(industry),
 ```
 
 The 4% marginal cost saving trims Firm1's price increase on Prod1 from
-7.28% to 5.18% and lowers the industry Paasche price increase from 5.81%
-to 5.07%, but it **reverses neither**. Under flat Logit demand the merged
+`r sprintf('%.2f', comparison$merger_only_pct[1])`% to `r sprintf('%.2f', comparison$with_4pct_cut_pct[1])`% and lowers the industry Paasche price increase from `r sprintf('%.2f', industry)`%
+to `r sprintf('%.2f', industry_cut)`%, but it **reverses neither**. Under flat Logit demand the merged
 firm charges a common markup over marginal cost across Prod1 and Prod2;
 Prod1's lower price expands their combined share slightly, nudging Prod2's
-price increase up from 10.22% to 11.04%.
+price increase up from `r sprintf('%.2f', comparison$merger_only_pct[2])`% to `r sprintf('%.2f', comparison$with_4pct_cut_pct[2])`%.
 
 ## Save and replay your analysis
 
