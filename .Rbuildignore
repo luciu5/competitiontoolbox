@@ -19,3 +19,4 @@
 ^[.]codex$
 ^AGENTS[.]md$
 ^_pkgdown[.]yml$
+^ci$

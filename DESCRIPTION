@@ -14,10 +14,6 @@ Author: Charles Taragin [aut, cre], Kenneth Rios [aut], Paulette Wolak [ctb]
 Maintainer: Charles Taragin <ctaragin+competitiontoolbox@gmail.com>
 Depends: R (>= 4.1.0), shiny, rhandsontable
 Imports: antitrust (>= 1.0.1.9005), bslib, ggplot2, trade (>= 0.9.1.9001), vertical (>= 0.3.1.9001)
-Remotes: luciu5/antitrust@1c4baa9f9de56226ce51b7eb815cc9f2911c3b44,
-    luciu5/coordination@b57d19c906aa99e937e3d320eff63c0baf23656a,
-    luciu5/trade@759d391a97bc556238aeac72c246a47fa9fda94e,
-    luciu5/vertical@e43c4c431804cfc027325479d4dd3deada8b2a86
 Description: Explore merger and trade policy counterfactuals in an interactive
     'Shiny' application. Enter market data, choose a model of demand and
     competition, and compare simulated outcomes with the baseline. The

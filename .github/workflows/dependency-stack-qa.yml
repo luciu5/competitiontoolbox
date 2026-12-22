@@ -3,16 +3,9 @@ run-name: ${{ github.event_name == 'push' && startsWith(github.ref, 'refs/heads/
 
 on:
   push:
-    branches:
-      - main
-      - master
-      - refactor
-      - 'release/**'
-  pull_request:
+    branches: ['release/**']
   schedule:
-    # The scheduled run is the fullest regression tier.  All source refs
-    # still come from the immutable defaults below.
-    - cron: '17 3 * * 0'
+    - cron: '17 3 * * 2'
   workflow_dispatch:
     inputs:
       release_certification:
@@ -75,7 +68,7 @@ jobs:
     timeout-minutes: 180
     env:
       # Development bootstrap runs use moving refs and record resolved commits.
-      # Release/master/scheduled runs resolve exact DESCRIPTION pins; certification
+      # Breaking releases resolve exact certification pins; certification
       # accepts the separately named full-SHA inputs only.
       RELEASE_CERTIFICATION: ${{ inputs.release_certification && 'true' || 'false' }}
       ANTITRUST_REF: ${{ inputs.antitrust_ref || 'master' }}

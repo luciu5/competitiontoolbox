@@ -1,28 +1,24 @@
 # Sourced by dependency-stack-qa.yml and the public checkout fixtures.
 # Parse once, in installation order, including for explicit certification.
 select_dependency_refs() {
-  if [[ "$RELEASE_CERTIFICATION" == true || "$GITHUB_EVENT_NAME" == schedule ||
-        ( "$GITHUB_EVENT_NAME" == push && ( "$GITHUB_REF" == refs/heads/release/* || "$GITHUB_REF" == refs/heads/master ) ) ||
-        ( "$GITHUB_EVENT_NAME" == pull_request && ( "${GITHUB_HEAD_REF:-}" == release/* || "${GITHUB_BASE_REF:-}" == release/* || "${GITHUB_BASE_REF:-}" == master ) ) ]]; then
+  if [[ "$RELEASE_CERTIFICATION" == true ||
+        ( "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF" == refs/heads/release/* ) ||
+        ( "$GITHUB_EVENT_NAME" == pull_request && ( "${GITHUB_HEAD_REF:-}" == release/* || "${GITHUB_BASE_REF:-}" == release/* ) ) ]]; then
     local pins
     local -a refs
-    pins="$(Rscript --vanilla - <<'RSCRIPT'
-desc <- read.dcf("DESCRIPTION")[1L, ]
-entries <- trimws(strsplit(desc[["Remotes"]], ",", fixed = TRUE)[[1L]])
-expected <- c("antitrust", "coordination", "trade", "vertical")
-parsed <- lapply(entries, function(entry) {
-  match <- regexec("^luciu5/([^/@]+)@([[:xdigit:]]{40})$", entry, perl = TRUE)
-  parts <- regmatches(entry, match)[[1L]]
-  if (length(parts) != 3L) stop("Malformed or mutable DESCRIPTION Remote: ", entry)
-  setNames(tolower(parts[3L]), parts[2L])
-})
-actual <- unlist(parsed, use.names = TRUE)
-if (length(actual) != length(expected) || !setequal(names(actual), expected) ||
-    anyDuplicated(names(actual))) {
-  stop("competitiontoolbox DESCRIPTION must pin exactly antitrust, coordination, trade, and vertical")
-}
-cat(paste(actual[expected], collapse = "\n"), "\n", sep = "")
-RSCRIPT
+    pins="$(python3 - <<'PYTHON'
+import json, re
+names = ("antitrust", "coordination", "trade", "vertical")
+with open("ci/release-dependencies.json") as f:
+    entries = json.load(f, object_pairs_hook=list)
+refs = dict(entries)
+if len(entries) != len(names) or set(refs) != set(names):
+    raise SystemExit("Expected four unique release dependencies")
+for name in names:
+    if not re.fullmatch(r"[0-9a-fA-F]{40}", refs[name]):
+        raise SystemExit("Invalid release revision for " + name)
+    print(refs[name].lower())
+PYTHON
     )" || return 1
     mapfile -t refs <<< "$pins"
     [[ "${#refs[@]}" -eq 4 ]] || return 1
@@ -35,7 +31,7 @@ RSCRIPT
           return 1
         fi
         if [[ "${candidates[i],,}" != "${refs[i]}" ]]; then
-          echo "DESCRIPTION Remotes do not match the four exact release candidate SHAs" >&2
+          echo "Release pins do not match the four exact release candidate SHAs" >&2
           return 1
         fi
       done

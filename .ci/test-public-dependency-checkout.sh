@@ -35,22 +35,23 @@ assert all(path not in artifact for path in ("/src", "/build", "/R-lib"))
 fixture = Path(sys.argv[2])
 pins = [str(i) * 40 for i in range(1, 5)]
 packages = ["antitrust", "coordination", "trade", "vertical"]
-(fixture / "DESCRIPTION").write_text("Package: fixture\nVersion: 0.0.0\nRemotes: " +
-    ", ".join(f"luciu5/{name}@{sha}" for name, sha in zip(packages, pins)) + "\n")
+import json
+(fixture / "ci").mkdir()
+(fixture / "ci/release-dependencies.json").write_text(json.dumps(dict(zip(packages, pins))))
 print("Public dependency workflow checks: OK")
 PY
 
 source "$repo_root/.ci/dependency-refs.sh"
 
-# Execute the actual event gate, not a duplicate of its condition. Master,
-# scheduled and release checks must never drift to moving upstream refs.
+# Execute the actual event gate, not a duplicate of its condition. Only
+# coordinated releases require frozen upstream commits.
 for case in schedule push-master push-release pr-master pr-release-head pr-release-base push-refactor pr-refactor dispatch; do
   event=push ref=refs/heads/refactor head='' base='' expected=moving
   case "$case" in
-    schedule) event=schedule; expected=pinned ;;
-    push-master) ref=refs/heads/master; expected=pinned ;;
+    schedule) event=schedule ;;
+    push-master) ref=refs/heads/master ;;
     push-release) ref=refs/heads/release/fixture; expected=pinned ;;
-    pr-master) event=pull_request; base=master; expected=pinned ;;
+    pr-master) event=pull_request; base=master ;;
     pr-release-head) event=pull_request; head=release/fixture; expected=pinned ;;
     pr-release-base) event=pull_request; base=release/fixture; expected=pinned ;;
     pr-refactor) event=pull_request; head=contributor; base=refactor ;;
@@ -88,14 +89,14 @@ echo 'Source pin event fixtures: master, scheduled, release, development and man
       exit 1
     fi
   done
-  sed "s/$VERTICAL_RELEASE_SHA/main/" DESCRIPTION > invalid.dcf
-  mv invalid.dcf DESCRIPTION
+  sed "s/$VERTICAL_RELEASE_SHA/main/" ci/release-dependencies.json > invalid.json
+  mv invalid.json ci/release-dependencies.json
   if select_dependency_refs 2>/dev/null; then
-    echo "Accepted mutable DESCRIPTION pin" >&2
+    echo "Accepted mutable release pin" >&2
     exit 1
   fi
 )
-echo 'Explicit certification fixtures: candidate and DESCRIPTION checks passed.'
+echo 'Explicit certification fixtures: candidate and JSON checks passed.'
 
 git init -q -b main "$fixture_root/upstream"
 git -C "$fixture_root/upstream" -c user.name='CI fixture' -c user.email='ci@example.invalid' \
