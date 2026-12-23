@@ -175,10 +175,12 @@ sumdata <- ungroup(res_flat) %>% select(supply,demand,
   rename(Supply=supply, Demand = demand)
 
 
-sumdata <- gather(sumdata, Outcome, value, -Supply, -Demand, -tariffPost,factor_key = TRUE) %>%
-  mutate(#Type=grepl("%",Outcome),Type=factor(Type,labels=c("Welfare","Price")),
-                                             Outcome=gsub("\\s*\\(.\\)","",Outcome,perl=TRUE),
-                                             value=value*100)
+# The historical trade market summary supplies price changes in percent and
+# welfare in simulation monetary units. Preserve both scales from res_flat
+# (trade commit 6bc5ca097b9f4b7420aac83775ad695d27ad7c00).
+sumdata <- gather(sumdata, Outcome, value, -Supply, -Demand, -tariffPost,
+                  factor_key = TRUE) %>%
+  mutate(Outcome = sub(" \\([%$]\\)$", "", Outcome))
 
 sumboxdata_trade <- lapply(seq(10,30,10),calcBoxStatsSum_trade)
 sumboxdata_trade <- do.call("rbind",sumboxdata_trade)

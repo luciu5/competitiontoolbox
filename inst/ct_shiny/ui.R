@@ -720,10 +720,9 @@ tariff_numerical_page <- function() {
             width = 330,
             numerical_sidebar(
               tags$li(htmlOutput("sumNumMergerTariffs")),
-              tags$li(helpText("See ", tags$a(href = "https://doi.org/10.13140/RG.2.2.30872.85760/1", "Taragin and Loudermilk (2019)"), "for further details.")),
               output = tagList(
                 selectInput("outcomeSumTariffs", "Outcome to Report:", choices = c("Domestic Firm Benefit", "Domestic Firm Price Change", "Foreign Firm Harm", "Foreign Firm Price Change", "Industry Price Change", "Consumer Harm", "Net Domestic Harm", "Net Total Harm")),
-                sliderInput("tariffThreshSum", "Restrict Market by Tariff (%):", value = 20, min = 10, max = 30, step = 10)
+                sliderInput("tariffThreshSum", "Post-tariff rate (%)", value = 20, min = 10, max = 30, step = 10)
               )
             )
           ),

@@ -77,9 +77,9 @@
 
 #' Box Plot Statistics for "Summary" Tab for Tariffs
 #'
-#' A dataset containing the summary statistics necessary to make boxplots according to supply, demand,
-#' and tariff percentage for tariffs so as to examine the
-#' distribution of outcomes.
+#' Boxplot statistics by supply model, demand model, outcome and exact
+#' post-tariff rate. Price changes are in percent relative to the pre-tariff
+#' baseline. Welfare changes are in simulation monetary units.
 #'
 #' @format A data frame with 162 rows and 10 variables
 #' \describe{
@@ -92,22 +92,31 @@
 #'   \item{pct25}{25th percentile boxplot line}
 #'   \item{pct50}{50th percentile boxplot line}
 #'   \item{pct75}{75th percentile boxplot line}
-#'   \item{tariffThresh}{tariff threshold in percent (10--30)}
+#'   \item{tariffThresh}{exact post-tariff rate in percent (10, 20 or 30)}
 #' }
-#' @references \insertRef{screen2019}{competitiontoolbox}
+#' @source Historical tariff study summaries imported from
+#'   \code{moncombert/data/results.RData} by \code{data-raw/ctdata.R}.
+#' @details The corresponding historical
+#'   \href{https://github.com/luciu5/trade/blob/6bc5ca097b9f4b7420aac83775ad695d27ad7c00/R/summary-methods.R}{trade market summary}
+#'   supplies price changes in percent and welfare in model monetary units.
+#'   The original import multiplied every outcome by 100. The packaged
+#'   whiskers and quartiles reverse that multiplier. The archived producer
+#'   and simulation inputs were unavailable for rerunning the study, so the
+#'   currency and market-size normalization remain unverified.
 "sumboxdata_trade"
 
 
 #' Number of Monte Carlo Simulations Performed in "Summary" Tab for Tariffs
 #'
-#' A dataset containing the information necessary to calculate the number of tariffs
-#' used to generate the plots for the Summary tab of Numerical Simulations for Tariffs.
+#' Counts of simulated cases with a recorded value for each outcome at each
+#' exact post-tariff rate in the historical tariff study.
 #'
 #' @format A data frame with 24 rows and 3 variables
 #' \describe{
 #'   \item{Outcome}{Consumer Harm, Domestic Firm Benefit, Foreign Firm Harm, Industry Price Change, Net Domestic Harm, Net Total Harm, Domestic Firm Price Change, Foreign Firm Price Change}
-#'   \item{Cnt}{number of tariffs simulated}
-#'   \item{tariffThresh}{tariff threshold in percent (10--30)}
+#'   \item{Cnt}{number of simulated cases with a recorded outcome}
+#'   \item{tariffThresh}{exact post-tariff rate in percent (10, 20 or 30)}
 #' }
-#' @references \insertRef{screen2019}{competitiontoolbox}
+#' @source Historical tariff study summaries imported from
+#'   \code{moncombert/data/results.RData} by \code{data-raw/ctdata.R}.
 "sumboxmktCnt_trade"

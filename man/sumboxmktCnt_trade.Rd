@@ -8,18 +8,19 @@
 A data frame with 24 rows and 3 variables
 \describe{
   \item{Outcome}{Consumer Harm, Domestic Firm Benefit, Foreign Firm Harm, Industry Price Change, Net Domestic Harm, Net Total Harm, Domestic Firm Price Change, Foreign Firm Price Change}
-  \item{Cnt}{number of tariffs simulated}
-  \item{tariffThresh}{tariff threshold in percent (10--30)}
+  \item{Cnt}{number of simulated cases with a recorded outcome}
+  \item{tariffThresh}{exact post-tariff rate in percent (10, 20 or 30)}
 }
+}
+\source{
+Historical tariff study summaries imported from
+  \code{moncombert/data/results.RData} by \code{data-raw/ctdata.R}.
 }
 \usage{
 sumboxmktCnt_trade
 }
 \description{
-A dataset containing the information necessary to calculate the number of tariffs
-used to generate the plots for the Summary tab of Numerical Simulations for Tariffs.
-}
-\references{
-\insertRef{screen2019}{competitiontoolbox}
+Counts of simulated cases with a recorded value for each outcome at each
+exact post-tariff rate in the historical tariff study.
 }
 \keyword{datasets}
