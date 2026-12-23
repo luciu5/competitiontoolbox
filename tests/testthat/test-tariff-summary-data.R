@@ -12,3 +12,16 @@ test_that("historical CES foreign prices reflect the tariff once in percent", {
     expect_equal(stored[[column]], expected)
   }
 })
+
+test_that("model ordering scores use the same monetary units as consumer harm", {
+  stored <- competitiontoolbox::sumboxdata_trade
+  harm <- stored$Outcome == "Consumer Harm"
+  scores <- attr(stored$Model, "scores")
+  expected <- tapply(-stored$pct50[harm], stored$Model[harm], min)
+  expect_equal(as.numeric(scores[levels(stored$Model)]), as.numeric(expected))
+
+  # The historical import stored this median as 9.018055025657835
+  # after its blanket multiplication by 100.
+  ces <- stored$Model == "Monopolistic Competition:CES" & stored$tariffThresh == 20L
+  expect_equal(stored$pct50[harm & ces], 9.018055025657835 / 100)
+})
