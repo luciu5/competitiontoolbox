@@ -125,6 +125,11 @@ test_that("A: actual Shiny session routes pages and recovers from invalid edited
     expect_identical(valuesVertical$inputData$Name[1], "Edited")
     session$setInputs(outcomeSumTariffs = "Industry Price Change", tariffThreshSum = 20L)
     expect_true(nzchar(output$plotSumTariffs$src))
+    expect_match(output$capSumTariffs, "percentages of the pre-tariff baseline")
+    expect_match(output$sumNumMergerTariffs$html, "simulations with a recorded outcome")
+    session$setInputs(outcomeSumTariffs = "Consumer Harm")
+    expect_true(nzchar(output$plotSumTariffs$src))
+    expect_match(output$capSumTariffs, "simulation monetary units")
     # Both limits on the horizontal sliders must have stored observations.
     for (threshold in c(20L, 70L)) {
       session$setInputs(outcomeSumATR = "Industry Price Change (%)",

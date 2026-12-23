@@ -16,18 +16,28 @@ A data frame with 162 rows and 10 variables
   \item{pct25}{25th percentile boxplot line}
   \item{pct50}{50th percentile boxplot line}
   \item{pct75}{75th percentile boxplot line}
-  \item{tariffThresh}{tariff threshold in percent (10--30)}
+  \item{tariffThresh}{exact post-tariff rate in percent (10, 20 or 30)}
 }
+}
+\source{
+Historical tariff study summaries imported from
+  \code{moncombert/data/results.RData} by \code{data-raw/ctdata.R}.
 }
 \usage{
 sumboxdata_trade
 }
 \description{
-A dataset containing the summary statistics necessary to make boxplots according to supply, demand,
-and tariff percentage for tariffs so as to examine the
-distribution of outcomes.
+Boxplot statistics by supply model, demand model, outcome and exact
+post-tariff rate. Price changes are in percent relative to the pre-tariff
+baseline. Welfare changes are in simulation monetary units.
 }
-\references{
-\insertRef{screen2019}{competitiontoolbox}
+\details{
+The corresponding historical
+  \href{https://github.com/luciu5/trade/blob/6bc5ca097b9f4b7420aac83775ad695d27ad7c00/R/summary-methods.R}{trade market summary}
+  supplies price changes in percent and welfare in model monetary units.
+  The original import multiplied every outcome by 100. The packaged
+  whiskers and quartiles reverse that multiplier. The archived producer
+  and simulation inputs were unavailable for rerunning the study, so the
+  currency and market-size normalization remain unverified.
 }
 \keyword{datasets}

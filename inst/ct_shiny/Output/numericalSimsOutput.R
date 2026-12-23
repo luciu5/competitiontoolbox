@@ -26,11 +26,13 @@ output$plotSumATR <- renderPlot({
 # Tariffs
 output$plotSumTariffs <- renderPlot({
 
-  ggplot2::ggplot(data = subset(sumboxdata_trade, Outcome == input$outcomeSumTariffs & tariffThresh == input$tariffThreshSum), ggplot2::aes(x=Model, ymin=low_wisk,lower=pct25,middle=pct50,upper=pct75,ymax=high_wisk))+
+  outcome <- shiny::req(input$outcomeSumTariffs)
+  units <- if (grepl("Price Change", outcome, fixed = TRUE)) "%" else "simulation monetary units"
+  ggplot2::ggplot(data = subset(sumboxdata_trade, Outcome == outcome & tariffThresh == input$tariffThreshSum), ggplot2::aes(x=Model, ymin=low_wisk,lower=pct25,middle=pct50,upper=pct75,ymax=high_wisk))+
     simulation_boxplot() +
     ggplot2::theme_bw() + ggplot2::theme(plot.title = ggplot2::element_text(hjust = 0.5, size = 16, face = "bold"), axis.title = ggplot2::element_text(size = 13), axis.text.x = ggplot2::element_text(angle = 45, hjust = 1, size = 11, face = "bold")) +
-    ggplot2::ylab(input$outcomeSumTariffs) +
-    ggplot2::ggtitle(paste0(input$outcomeSumTariffs, ", Tariffs Less Than ", input$tariffThreshSum, "%"))
+    ggplot2::ylab(paste0(outcome, " (", units, ")")) +
+    ggplot2::ggtitle(paste0(outcome, " at a ", input$tariffThreshSum, "% post-tariff rate"))
 
 })
 
@@ -71,9 +73,10 @@ output$sumNumMergerATR <- renderUI({
 
 # Tariffs
 output$sumNumMergerTariffs <- renderUI({
-  sumNumMerg <- subset(sumboxmktCnt_trade, Outcome == input$outcomeSumTariffs & tariffThresh == input$tariffThreshSum)
-  sumNumMerg <- prettyNum(sum(sumNumMerg$Cnt), big.mark = ",")
-  HTML(paste("Examine the distribution of outcomes from", sumNumMerg, "tariffs."))
+  simulations <- subset(sumboxmktCnt_trade, Outcome == input$outcomeSumTariffs &
+                          tariffThresh == input$tariffThreshSum)
+  count <- prettyNum(sum(simulations$Cnt), big.mark = ",")
+  HTML(paste(count, "simulations with a recorded outcome at this rate."))
 })
 
 
@@ -106,9 +109,9 @@ output$capSumTariffs <- renderText({
 
 captionSumTariffs <- reactive({
   if (grepl("Price Change", input$outcomeSumTariffs, fixed = TRUE)) {
-    "The boxes compare price changes from the pre-tariff baseline across the stored simulations."
+    "Price changes are percentages of the pre-tariff baseline."
   } else {
-    "The boxes compare simulated welfare changes on the scale of the stored study. Negative harm indicates a benefit."
+    "Welfare changes use the study’s simulation monetary units. Negative harm indicates a benefit."
   }
 })
 

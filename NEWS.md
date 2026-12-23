@@ -1,3 +1,7 @@
+# competitiontoolbox 0.9.1.9003
+
+- Correct the scale of the historical tariff summary statistics and label each plot with its outcome units and exact post-tariff rate.
+
 # competitiontoolbox 0.9.1.9002
 
 - Use the shared ioverse installer and verify the application against the selected dependency revisions.
