@@ -21,6 +21,6 @@ simulations used to generate the plots for the "Indices" tab of "Numerical Simul
 Horizontal Mergers based on the index of interest.
 }
 \references{
-Taragin, C., & Loudermilk, M. (2019). Using measures of competitive harm for optimal screening of horizontal mergers. mimeo.\doi{10.13140/RG.2.2.30872.85760/1}.
+\insertRef{screen2019}{competitiontoolbox}
 }
 \keyword{datasets}

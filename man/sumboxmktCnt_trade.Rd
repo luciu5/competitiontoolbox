@@ -20,6 +20,6 @@ A dataset containing the information necessary to calculate the number of tariff
 used to generate the plots for the Summary tab of Numerical Simulations for Tariffs.
 }
 \references{
-Taragin, C., & Loudermilk, M. (2019). Using measures of competitive harm for optimal screening of horizontal mergers. mimeo.\doi{10.13140/RG.2.2.30872.85760/1}.
+\insertRef{screen2019}{competitiontoolbox}
 }
 \keyword{datasets}

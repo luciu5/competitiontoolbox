@@ -18,7 +18,7 @@
 #'   \item{pct50}{50th percentile boxplot line}
 #'   \item{pct75}{75th percentile boxplot line}
 #' }
-#' @references Taragin, C., & Loudermilk, M. (2019). Using measures of competitive harm for optimal screening of horizontal mergers. mimeo.\doi{10.13140/RG.2.2.30872.85760/1}.
+#' @references \insertRef{screen2019}{competitiontoolbox}
 "indicboxdata"
 
 #' Number of Monte Carlo Simulations Performed in "Indices" Tab
@@ -33,7 +33,7 @@
 #'   \item{Cnt}{number of horizontal merger simulations}
 #'   \item{shareOutThresh}{outside share threshold in percent (20--70)}
 #' }
-#' @references Taragin, C., & Loudermilk, M. (2019). Using measures of competitive harm for optimal screening of horizontal mergers. mimeo.\doi{10.13140/RG.2.2.30872.85760/1}.
+#' @references \insertRef{screen2019}{competitiontoolbox}
 "indicboxmktCnt"
 
 
@@ -56,7 +56,7 @@
 #'   \item{pct75}{75th percentile boxplot line}
 #'   \item{shareOutThresh}{outside share threshold in percent (20--70) }
 #' }
-#' @references Taragin, C., & Loudermilk, M. (2019). Using measures of competitive harm for optimal screening of horizontal mergers. mimeo.\doi{10.13140/RG.2.2.30872.85760/1}.
+#' @references \insertRef{screen2019}{competitiontoolbox}
 "sumboxdata"
 
 
@@ -71,7 +71,7 @@
 #'   \item{Cnt}{number of horizontal merger simulations}
 #'   \item{shareOutThresh}{outside share threshold in percent (20--70)}
 #' }
-#' @references Taragin, C., & Loudermilk, M. (2019). Using measures of competitive harm for optimal screening of horizontal mergers. mimeo.\doi{10.13140/RG.2.2.30872.85760/1}.
+#' @references \insertRef{screen2019}{competitiontoolbox}
 "sumboxmktCnt"
 
 
@@ -94,7 +94,7 @@
 #'   \item{pct75}{75th percentile boxplot line}
 #'   \item{tariffThresh}{tariff threshold in percent (10--30)}
 #' }
-#' @references Taragin, C., & Loudermilk, M. (2019). Using measures of competitive harm for optimal screening of horizontal mergers. mimeo.\doi{10.13140/RG.2.2.30872.85760/1}.
+#' @references \insertRef{screen2019}{competitiontoolbox}
 "sumboxdata_trade"
 
 
@@ -109,5 +109,5 @@
 #'   \item{Cnt}{number of tariffs simulated}
 #'   \item{tariffThresh}{tariff threshold in percent (10--30)}
 #' }
-#' @references Taragin, C., & Loudermilk, M. (2019). Using measures of competitive harm for optimal screening of horizontal mergers. mimeo.\doi{10.13140/RG.2.2.30872.85760/1}.
+#' @references \insertRef{screen2019}{competitiontoolbox}
 "sumboxmktCnt_trade"

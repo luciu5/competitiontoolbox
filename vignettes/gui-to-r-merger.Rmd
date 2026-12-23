@@ -1,5 +1,6 @@
 ---
 title: "From a merger question to reproducible R code"
+bibliography: ../inst/REFERENCES.bib
 output: rmarkdown::html_vignette
 vignette: >
   %\VignetteIndexEntry{From a merger question to reproducible R code}
@@ -225,8 +226,7 @@ assumption, not a formatting fix.
 
 The app's **Numerical Simulations** tabs browse stored research summaries and
 figures. They do not launch a fresh Monte Carlo study for your current inputs.
-See [Taragin and Loudermilk (2019)](https://doi.org/10.13140/RG.2.2.30872.85760/1)
-and [Sheu and Taragin (2021)](https://doi.org/10.1111/1756-2171.12385)
+See @screen2019 and @sheuTaragin2021
 for those studies.
 
 For a script-based horizontal workflow, read
@@ -240,3 +240,5 @@ enter tariffs as fractions of consumer price. Convert a statutory duty once
 with `trade::tariff_rate(.25)` to enter 0.20. Quotas are fractions of current
 output. A blank quota or `Inf` leaves output unlimited. The example caps the
 first two products at 75% of current output.
+
+## References

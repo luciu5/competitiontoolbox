@@ -577,9 +577,9 @@ introduction_page <- function() {
       p("Users may input simulation parameters in the sidebars and edit market conditions in the input tables, including prices, margins, and shares."),
       p(
         "To better understand the types of predictions that these models make, users may also view the distribution of outcomes from numerical simulations. See",
-        tags$a(href = "https://www.researchgate.net/publication/330564982_Using_measures_of_competitive_harm_for_optimal_screening_of_horizontal_mergers", "Taragin and Loudermilk (2019)", target = "_blank"),
+        tags$a(href = "https://doi.org/10.13140/RG.2.2.30872.85760/1", "Taragin and Loudermilk (2019)", target = "_blank"),
         "and",
-        tags$a(href = "https://www.researchgate.net/publication/330564874_Simulating_Mergers_in_a_Vertical_Supply_Chain_with_Bargaining", "Sheu and Taragin (2020)", target = "_blank"),
+        tags$a(href = "https://doi.org/10.1111/1756-2171.12385", "Sheu and Taragin (2021)", target = "_blank"),
         "for more details."
       )
     ),
@@ -640,7 +640,7 @@ horizontal_numerical_page <- function() {
             width = 330,
             numerical_sidebar(
               tags$li(htmlOutput("sumNumMergerATR")),
-              tags$li(helpText("See ", tags$a(href = "https://www.researchgate.net/publication/330564982_Using_measures_of_competitive_harm_for_optimal_screening_of_horizontal_mergers", "Taragin and Loudermilk (2019)"), "for further details.")),
+              tags$li(helpText("See ", tags$a(href = "https://doi.org/10.13140/RG.2.2.30872.85760/1", "Taragin and Loudermilk (2019)"), "for further details.")),
               output = tagList(
                 selectInput("outcomeSumATR", "Outcome to Report:", choices = c("Consumer Harm ($)", "Producer Benefit ($)", "Net Harm ($)", "Industry Price Change (%)", "Merging Party Price Change (%)")),
                 sliderInput("shareOutSumATR", "Restrict Market by Outside Share (%):", value = 30, min = 20, max = 70, step = 10)
@@ -658,7 +658,7 @@ horizontal_numerical_page <- function() {
             width = 330,
             numerical_sidebar(
               tags$li(htmlOutput("indicNumMergerATR")),
-              tags$li(helpText("See ", tags$a(href = "https://www.researchgate.net/publication/330564982_Using_measures_of_competitive_harm_for_optimal_screening_of_horizontal_mergers", "Taragin and Loudermilk (2019)"), "for further details.")),
+              tags$li(helpText("See ", tags$a(href = "https://doi.org/10.13140/RG.2.2.30872.85760/1", "Taragin and Loudermilk (2019)"), "for further details.")),
               output = tagList(
                 radioButtons("pooledIndATR", "Plot Display:", choices = c("Pooled", "By Demand Model"), selected = "Pooled"),
                 selectInput("indexIndATR", "Index:", choices = c("Firm Count", "HHI", "Delta HHI", "UPP", "CMCR", "Harm2nd")),
@@ -682,7 +682,7 @@ vertical_numerical_page <- function() {
         sidebar = bslib::sidebar(
           width = 330,
           numerical_sidebar(
-            tags$li(helpText("See ", tags$a(href = "https://www.researchgate.net/publication/330564874_Simulating_Mergers_in_a_Vertical_Supply_Chain_with_Bargaining", "Sheu and Taragin (2020)"), "for further details.")),
+            tags$li(helpText("See ", tags$a(href = "https://doi.org/10.1111/1756-2171.12385", "Sheu and Taragin (2021)"), "for further details.")),
             output = input
           )
         ),
@@ -716,7 +716,7 @@ tariff_numerical_page <- function() {
             width = 330,
             numerical_sidebar(
               tags$li(htmlOutput("sumNumMergerTariffs")),
-              tags$li(helpText("See ", tags$a(href = "https://www.researchgate.net/publication/330564982_Using_measures_of_competitive_harm_for_optimal_screening_of_horizontal_mergers", "Taragin and Loudermilk (2019)"), "for further details.")),
+              tags$li(helpText("See ", tags$a(href = "https://doi.org/10.13140/RG.2.2.30872.85760/1", "Taragin and Loudermilk (2019)"), "for further details.")),
               output = tagList(
                 selectInput("outcomeSumTariffs", "Outcome to Report:", choices = c("Domestic Firm Benefit", "Domestic Firm Price Change", "Foreign Firm Harm", "Foreign Firm Price Change", "Industry Price Change", "Consumer Harm", "Net Domestic Harm", "Net Total Harm")),
                 sliderInput("tariffThreshSum", "Restrict Market by Tariff (%):", value = 20, min = 10, max = 30, step = 10)
@@ -743,7 +743,7 @@ other_resources_page <- function() {
       ),
       p(
         "This vertical simulator accompanies ",
-        tags$a(href = "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=3760634", "Boshoff, Froeb, Minnie, and Tschantz (2020)", target = "_blank", .noWS = "outside"),
+        tags$a(href = "https://doi.org/10.1007/s11151-025-10009-1", "Boshoff et al. (2025)", target = "_blank", .noWS = "outside"),
         ", which provides theoretical frameworks for the included models."
       )
     ),

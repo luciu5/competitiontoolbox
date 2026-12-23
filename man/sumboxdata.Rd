@@ -28,6 +28,6 @@ and percent of outside share for horizontal mergers so as to examine the
 distribution of outcomes.
 }
 \references{
-Taragin, C., & Loudermilk, M. (2019). Using measures of competitive harm for optimal screening of horizontal mergers. mimeo.\doi{10.13140/RG.2.2.30872.85760/1}.
+\insertRef{screen2019}{competitiontoolbox}
 }
 \keyword{datasets}

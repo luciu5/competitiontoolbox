@@ -5,6 +5,7 @@
 #' Launch a shiny interface to simulate the effects of tariffs and mergers
 #'
 #' @import bslib shiny rhandsontable
+#' @importFrom Rdpack insert_ref
 #' @importFrom ggplot2 ggplot
 #' @importClassesFrom antitrust AntitrustFit
 #' @importClassesFrom trade TradeFit
