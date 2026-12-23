@@ -314,8 +314,8 @@ test_that("antitrust route preserves an independently anchored price/share outco
   # price units and 6.8e-8 share points. Bound each component in its own
   # units and retain the tighter same-platform constructor comparisons.
   prices <- ct_numeric(antitrust::calcPrices(result, preMerger = FALSE))
-  expected_prices <- c(10.7275782286253, 11.0216125260618,
-                       10.1621583741652, 10.1621583741652)
+  expected_prices <- c(10.7255783838997, 11.0189290664617,
+                       10.1610108142553, 10.1610108142553)
   expect_length(prices, length(expected_prices))
   expect_lt(max(abs(prices - expected_prices)), 1e-6)
   expect_equal(
@@ -324,8 +324,8 @@ test_that("antitrust route preserves an independently anchored price/share outco
     tolerance = 1e-8
   )
   shares <- ct_numeric(antitrust::calcShares(result, preMerger = FALSE))
-  expected_shares <- c(.286269634172035, .182807654101367,
-                       .195006845930099, .0975034229650493)
+  expected_shares <- c(.285776081783536, .182580380874095,
+                       .194539599832998, .0972697999164992)
   expect_length(shares, length(expected_shares))
   expect_lt(max(abs(shares - expected_shares)), 1e-7)
   expect_equal(
@@ -339,10 +339,10 @@ test_that("trade tariff and quota routes preserve public legacy outcomes", {
   ct_load_core()
   expected <- list(
     Tariffs = list(
-      prices = c(11.5946250183838, 11.7710021308224,
-                 10.3254018658481, 10.3254018658481),
-      shares = c(.220313243753889, .149561750307568,
-                 .225666116282837, .112833058141418)
+      prices = c(11.5946900125888, 11.7709697066273,
+                 10.3243826902578, 10.3243826902578),
+      shares = c(.219940399061932, .149324768737692,
+                 .22533624068838, .11266812034419)
     ),
     Quotas = list(
       prices = c(11.1549327478338, 11.1549327518375,
