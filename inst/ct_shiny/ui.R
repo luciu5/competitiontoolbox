@@ -377,6 +377,10 @@ horizontal_merger_page <- function() {
         numericInput("enterElast", "Enter Market Elasticity:", value = -1, min = -Inf, max = 0, step = .1)
       ),
       hr(),
+      conditionalPanel(
+        condition = "input.supply === 'Bertrand' && (input.calcElast.includes('elasticity') ? input.demand1 === 'logit' : input.demand2 === 'logit (unknown elasticity)')",
+        checkboxInput("combineProducts", "Combine the merging firms’ offerings into one product", FALSE)
+      ),
       radioButtons("supply", "Competitive Interaction:", choices = c("Bertrand", "2nd Score Auction", "Cournot")),
       conditionalPanel(
         condition = "input.supply == 'Bertrand' & input.calcElast.includes('elasticity') == true",

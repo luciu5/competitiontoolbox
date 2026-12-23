@@ -7,6 +7,7 @@ mergersTemplateCode <- function(type){
     indata$mcDeltaInput <- NULL
     names(indata) <- sub("\n", "", names(indata), fixed = TRUE)
     spec <- model_spec(type, supply(), demand())
+    combine <- isTRUE(input$combineProducts) && spec$conduct == "bertrand" && spec$demand_id == "logit"
     this_elast <- if (identical(spec$calibration, "known")) {
       script_literal(input$enterElast)
     } else {
@@ -121,6 +122,15 @@ mergersTemplateCode <- function(type){
       if (!homogeneous_cournot) "  insideSize = insideSize" else NULL,
       "  labels = labels"
     )
+    if (combine) {
+      return(c(lines, "", "fit <- antitrust::calibrate_model(", paste0(fit_args, collapse = ",\n"), ")",
+        "change <- antitrust::counterfactual(ownership = ownerPost, costs = setNames(mcDelta, labels), combine = TRUE)",
+        "simres <- antitrust::simulate(fit, change)",
+        "details <- antitrust::compare(simres, market = FALSE, outcomes = c('price', 'quantity'))",
+        "market_summary <- antitrust::compare(simres, market = TRUE, outcomes = c('quantity', 'profit'))",
+        "antitrust::elast(fit, preMerger = TRUE)", "antitrust::calcDiagnostics(fit)",
+        "checks <- antitrust::checkEquilibrium(simres)", "print(checks)"))
+    }
     lines <- c(lines,
       "",
       "## Calibrate the observed market and simulate the merger",

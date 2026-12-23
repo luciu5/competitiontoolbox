@@ -601,3 +601,24 @@ test_that("price-free AIDS reporting and generated code remain usable", {
     parse(text = trade_program), envir = new.env(parent = ct_app_env)
   ))))
 })
+
+test_that("combined offerings use the fitted pre-merger roster in GUI reports and code", {
+  d <- ct_default_inputs("Horizontal")
+  ct_load_core(include_templates = TRUE)
+  env <- ct_app_env
+  spec <- env$model_spec("Horizontal", "Bertrand", "logit")
+  x <- env$run_model(spec, d, list(mktElast = -1, combine = TRUE))
+  details <- env$merger_details(x)
+  price <- details[details$outcome == "price", ]
+  expect_true(is.na(tail(price$pre, 1)))
+  expect_true(is.finite(tail(price$post, 1)))
+  expect_true(all(is.finite(env$mergersSummary(x)$post)))
+  env$values <- list(inputData = d)
+  env$input <- list(combineProducts = TRUE, enterElast = -1)
+  env$supply <- function() "Bertrand"
+  env$demand <- function() "logit"
+  sandbox <- new.env(parent = env)
+  capture.output(eval(parse(text = env$mergersTemplateCode("Horizontal")), sandbox))
+  expect_equal(sandbox$simres@pricePost, x@pricePost)
+  env$input$combineProducts <- FALSE
+})

@@ -30,6 +30,10 @@ cournot_market <- function(sim, market) {
 }
 
 mergersSummary <- function(res) {
+  if (!is.null(attr(res, "equilibrium_baseline", exact = TRUE))) {
+    return(as.data.frame(antitrust::compare(res, market = TRUE, outcomes = c("quantity", "profit")))[
+      c("outcome", "pre", "post", "delta")])
+  }
   inputs <- model_result_inputs(res)
   homogeneous <- model_is_cournot(res) &&
     model_result_spec(res)$demand_id %in% c("linear", "loglin")
@@ -83,6 +87,10 @@ mergersSummary <- function(res) {
 }
 
 merger_details <- function(sim) {
+  if (!is.null(attr(sim, "equilibrium_baseline", exact = TRUE))) {
+    return(as.data.frame(antitrust::compare(sim, market = FALSE, outcomes = c("price", "quantity")))[
+      c("entity_id", "outcome", "pre", "post", "delta")])
+  }
   missing <- anyNA(model_result_inputs(sim)$Prices)
   levels <- model_is_auction(sim) && missing
   capture.output(details <- antitrust::summary(
