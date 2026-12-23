@@ -125,7 +125,7 @@ output$results_mktelast <- renderTable({
   if(input$pre_elast == "Pre-Merger"){ preMerger = TRUE}
   else{preMerger = FALSE}
 
-  res <- as.matrix(antitrust::elast(values[["sim"]], preMerger=preMerger, market = TRUE))
+  res <- as.matrix(antitrust::elast(horizontal_report_state(values[["sim"]], preMerger), preMerger=preMerger, market = TRUE))
   colnames(res) <- "Market"
   res
 
@@ -157,10 +157,16 @@ output$results_elast <- renderTable({
   else{preMerger = FALSE}
 
   if(model_supports_diversion(values[["sim"]]) && input$diversions){
-    res <- antitrust::diversion(values[["sim"]], preMerger = preMerger)
+    res <- antitrust::diversion(horizontal_report_state(values[["sim"]], preMerger), preMerger = preMerger)
   }
-  else{res <- antitrust::elast(values[["sim"]], preMerger = preMerger)}
-  res <- format_elasticity_table(res, values[["sim"]])
+  else{res <- antitrust::elast(horizontal_report_state(values[["sim"]], preMerger), preMerger = preMerger)}
+  sim <- values[["sim"]]
+  if (!preMerger && !is.null(attr(sim, "equilibrium_baseline", exact = TRUE))) {
+    active <- match(sim@labels[sim@subset], rownames(res))
+    if (anyNA(active)) active <- which(sim@subset)
+    res <- res[active, active, drop = FALSE]
+  }
+  res <- format_elasticity_table(res, sim)
 
   res
 

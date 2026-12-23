@@ -6,7 +6,7 @@ mergersDiag <- function(res, mktElast = FALSE){
   diagnosticData <- if (isVertical) {
     vertical::calcDiagnostics(res)
   } else {
-    antitrust::calcDiagnostics(res)
+    antitrust::calcDiagnostics(horizontal_report_state(res, TRUE))
   }
 
   if (!mktElast) {

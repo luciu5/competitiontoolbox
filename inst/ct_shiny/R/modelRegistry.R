@@ -169,6 +169,11 @@ model_is_cournot <- function(sim) {
   identical(model_result_spec(sim)$conduct, "cournot")
 }
 
+horizontal_report_state <- function(sim, pre) {
+  baseline <- attr(sim, "equilibrium_baseline", exact = TRUE)
+  if (isTRUE(pre) && !is.null(baseline)) baseline else sim
+}
+
 model_is_auction <- function(sim) {
   spec <- model_result_spec(sim)
   identical(spec$conduct, "auction2nd") || identical(spec$variant, "auction2nd")

@@ -77,7 +77,10 @@ run_horizontal_model <- function(spec, indata, params = list()) {
   }
 
   fit <- do.call(antitrust::calibrate_model, fit_args)
-  change <- antitrust::counterfactual(ownership = owner_post, costs = as.numeric(indata$mcDelta))
+  combine <- isTRUE(params$combine) && spec$conduct == "bertrand" && spec$demand_id == "logit"
+  costs <- as.numeric(indata$mcDelta)
+  if (combine) costs <- setNames(costs, fit_args$labels)
+  change <- antitrust::counterfactual(ownership = owner_post, costs = costs, combine = combine)
   result <- antitrust::simulate(fit, change)
   list(
     fit = fit, result = result,
