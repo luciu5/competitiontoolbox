@@ -21,7 +21,7 @@ body:
     id: environment
     attributes:
       label: Package version and R session
-      description: Paste the output of `packageVersion("antitrust")` and `sessionInfo()`.
+      description: Paste the output of `packageVersion("competitiontoolbox")`, `packageVersion("antitrust")`, and `sessionInfo()`.
       render: text
     validations:
       required: true

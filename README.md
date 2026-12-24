@@ -18,12 +18,16 @@ The app allows users to
 
 * simulate horizontal mergers with `antitrust`, vertical mergers with `vertical`, and tariffs and quotas with `trade` under various competitive environments and market demand forms
 * input specific market characteristics such as product prices, margins, output, and assumed market elasticity
-* browse stored horizontal and supply-chain simulation results and their distributions
+* optionally combine the merging firms’ offerings into one product for a horizontal Logit Bertrand merger
+* browse stored merger results and precomputed tariff distributions under **Numerical Simulations** → **Tariffs**
+* select **Save for comparison** below the equilibrium checks, then open **Compare** to review runs from this session or choose **Download CSV**
 * copy auto-generated R code that runs the inputted simulation
 
-Read the [horizontal merger workflow](https://github.com/oligopod/antitrust/blob/master/vignettes/Workflow.Rmd),
-[linked supply-chain guide](https://github.com/oligopod/vertical/blob/main/vignettes/linked-supply-chain-merger.Rmd)
-or [trade reference](https://github.com/oligopod/trade/blob/master/vignettes/Reference.Rmd)
+Use R directly for analyses with `coordination`, `financial` or `antitrustBayes`. These packages are outside the app.
+
+Read the [horizontal merger workflow](https://oligopod.github.io/antitrust/articles/Workflow.html),
+[linked supply-chain guide](https://oligopod.github.io/vertical/articles/linked-supply-chain-merger.html)
+or [trade reference](https://oligopod.github.io/trade/articles/Reference.html)
 for model assumptions and inputs.
 
 For more details concerning the numerical simulations included in the app, consult [Taragin and Loudermilk (2019)](https://doi.org/10.13140/RG.2.2.30872.85760/1) and [Sheu and Taragin (2021)](https://doi.org/10.1111/1756-2171.12385).

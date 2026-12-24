@@ -22,6 +22,16 @@ merger with and without cost savings in the app, then save the R code
 to reproduce and compare both runs. This walkthrough uses
 `competitiontoolbox` alongside `antitrust`.
 
+For a horizontal Logit Bertrand merger, you can combine the merging firms’
+offerings into one product. Leave that option off to keep both products.
+After each run, select **Save for comparison** below the equilibrium checks.
+Open **Compare** to review both runs. Choose **Download CSV** before ending
+the session to keep the results.
+
+For precomputed tariff distributions, open **Numerical Simulations** and
+select **Tariffs**. Use R directly for analyses with coordination, financial
+or antitrustBayes. These packages are outside the app.
+
 ## Open the app and choose the question
 
 If needed, follow the [installation instructions](https://github.com/oligopod/competitiontoolbox#installation)

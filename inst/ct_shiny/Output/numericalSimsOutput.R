@@ -97,7 +97,7 @@ output$capSumATR <- renderText({
 captionSumATR <- reactive({
   switch(input$outcomeSumATR, 'Consumer Harm ($)' = "Consumer Harm Measured in Dollars.",
                               'Producer Benefit ($)' = "Producer Benefit Measured in Dollars.",
-                              'Net Harm ($)' = "Net Harm Caused to Consumer Measured in Dollars.",
+                              'Net Harm ($)' = "Consumer harm minus producer benefit, in dollars.",
                               'Industry Price Change (%)' = "Industry Price Change Measured as a Percent Change from Pre-Merger Price",
                               'Merging Party Price Change (%)' = "Merging Party Price Change as a Percent Change from Pre-Merger Price")
 })
@@ -123,23 +123,14 @@ output$capIndATR <- renderText({
 })
 
 captionIndATR <- reactive({
-  switch(input$indexIndATR, 'UPP' = "Upward Pricing Pressure (UPP): Describes the relationship between UPP and industry-wide price changes across the different models, confirming previous findings
-         that UPP's predictive power substantially degrades as demand curvature increases. Second, with the exception of Cournot-log and Bertrand-AIDS specifications,
-         UPP tends to over-predict the price effects from a merger",
-         'HHI' = "Post-Merger Herfindahl-Hirschman Index (HHI): Demonstrates the distribution of estimated industry price changes by the level of the post-merger HHI for each model.
-         Across all models, both the level and the variance of the quantiles of the estimated industry price changes increase with the change post-merger HHI.",
-         'Delta HHI' = "Change in Post-Merger Herfindahl-Hirschman Index (Delta HHI): Presents the distribution of estimated industry price changes by the change in post-merger HHI for each model.
-         Presents nearly identical results to 'HHI' with the added benefit that the change in the post-merger HHI is associated with a stronger negative correlation with a negligible
-         price effect.",
-         'CMCR' =  "Compensating Marginal Cost Reductions (CMCR): Displays the relationship between the Bertrand CMCR and industry-wide price changes across the different models.
-         The range of price effects increases as the CMCR increases, with models having substantial demand curvature (i.e. Cournot, with Log-linear demand and Bertrand with AIDS demand)
-         experiencing the largest increases in price dispersion.",
-         'Firm Count' = "Number of Pre-Merger Firms (Firm Count): Depicts the distribution of industry price changes by Firm Count. Across all models, markets with fewer firms have exponentially larger average effects
-         on industry-wide prices than markets with more firms.",
-         'Party Gap' = "Difference in the Party Rank of the Merging Parties (Party Gap):  Presents Party Gap versus changes in industry-wide prices. As the merging parties grow closer in rank both the average price
-         effects and the variance of the predicted price effects increase.",
-         'Harm2nd' = "The boxes show industry price changes grouped by the Harm2nd screening measure.")
-
+  measure <- switch(input$indexIndATR,
+    'UPP' = "upward pricing pressure (UPP)",
+    'HHI' = "the post-merger Herfindahl-Hirschman Index (HHI)",
+    'Delta HHI' = "the change in HHI from before to after the merger",
+    'CMCR' = "the compensating marginal cost reduction (CMCR)",
+    'Firm Count' = "the number of firms before the merger",
+    'Harm2nd' = "the Harm2nd screening measure")
+  paste0("The boxes show industry price changes grouped by ", measure, ".")
 })
 
 

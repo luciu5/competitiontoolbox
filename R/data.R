@@ -47,7 +47,7 @@
 #' \describe{
 #'   \item{Demand}{log, logit, aids, ces, linear}
 #'   \item{Model}{cournot:log, cournot:linear, bertrand:aids, bertrand:logit, bertrand:ces, auction:logit, bargaining:logit}
-#'   \item{Outcome}{Industry Price Change (percent), Merging Party Price Change (percent), Consumer Harm (dollars), Producer Benefit (dollars), Net Harm (dollars)}
+#'   \item{Outcome}{Industry Price Change (%), Merging Party Price Change (%), Consumer Harm ($), Producer Benefit ($), Net Harm ($)}
 #'   \item{Supply}{bertrand, cournot, auction, bargaining}
 #'   \item{high_wisk}{upper boxplot whisker}
 #'   \item{low_wisk}{lower boxplot whisker}
@@ -67,7 +67,7 @@
 #'
 #' @format A data frame with 30 rows and 3 variables
 #' \describe{
-#'   \item{Outcome}{Industry Price Change (percent), Merging Party Price Change (percent), Consumer Harm (dollars), Producer Benefit (dollars), Net Harm (dollars)}
+#'   \item{Outcome}{Industry Price Change (%), Merging Party Price Change (%), Consumer Harm ($), Producer Benefit ($), Net Harm ($)}
 #'   \item{Cnt}{number of horizontal merger simulations}
 #'   \item{shareOutThresh}{outside share threshold in percent (20--70)}
 #' }

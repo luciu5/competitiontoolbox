@@ -12,7 +12,7 @@
 
 # competitiontoolbox 0.9.1
 
-- Use the shared iovrse calibration and counterfactual APIs for all 34 existing configurations. Refresh outdated builds that share a version number with the new API.
+- Use the shared ioverse calibration and counterfactual APIs for all 34 existing configurations. Refresh outdated builds that share a version number with the new API.
 - Align horizontal market price changes with the public Paasche index. Report equilibrium checks in Diagnostics and clarify vertical welfare units, tariff conversions and quota limits.
 - Reproduce the last simulation from the R Code tab, including edited inputs. Add the vertical merger guide to Mergers documentation.
 - Carry forward the 0.7.5 plotting, packaging and dataset documentation corrections.

@@ -199,7 +199,7 @@ horizontal_results_tabs <- function() {
       equilibrium_panel(""),
       h4("Parameters"),
       verbatimTextOutput("parameters"),
-      helpText("See the", tags$a(href = "https://github.com/oligopod/antitrust/tree/master/vignettes", "antitrust"), "package vignette for more details about the parameters displayed here.")
+      helpText("See the", tags$a(href = "https://oligopod.github.io/antitrust/articles/Workflow.html", target = "_blank", rel = "noopener noreferrer", "antitrust"), "package vignette for more details about the parameters displayed here.")
     ),
     bslib::nav_panel("R Code", value = "codepanel", verbatimTextOutput("results_code")),
     bslib::nav_panel(
@@ -262,7 +262,7 @@ vertical_results_tabs <- function() {
       equilibrium_panel("Vertical"),
       h4("Parameters"),
       verbatimTextOutput("parametersVertical"),
-      helpText("See the", tags$a(href = "https://github.com/oligopod/vertical/tree/main/vignettes", "vertical"), "package vignette for more details about the parameters displayed here.")
+      helpText("See the", tags$a(href = "https://oligopod.github.io/vertical/articles/linked-supply-chain-merger.html", target = "_blank", rel = "noopener noreferrer", "vertical"), "package vignette for more details about the parameters displayed here.")
     ),
     bslib::nav_panel("R Code", value = "codepanelVertical", verbatimTextOutput("results_codeVertical")),
     bslib::nav_panel(
@@ -343,7 +343,7 @@ trade_results_tabs <- function(type) {
       equilibrium_panel(suffix),
       h4("Parameters"),
       verbatimTextOutput(paste0("parameters", suffix)),
-      helpText("See the", tags$a(href = "https://github.com/oligopod/trade/tree/master/vignettes", "trade"), "package vignette for more details about the parameters displayed here.")
+      helpText("See the", tags$a(href = "https://oligopod.github.io/trade/articles/Reference.html", target = "_blank", rel = "noopener noreferrer", "trade"), "package vignette for more details about the parameters displayed here.")
     ),
     bslib::nav_panel("R Code", value = code, verbatimTextOutput(paste0("results_code", suffix))),
     bslib::nav_panel(
@@ -368,7 +368,7 @@ horizontal_merger_page <- function() {
       helpText(tags$ul(
         tags$li("Copy and paste or manually enter market data into the Inputs table."),
         tags$li("Click Simulate to simulate a merger between 'Firm1' and 'Firm2'."),
-        tags$li("See the", tags$a(href = "https://github.com/oligopod/antitrust/tree/master/vignettes", "antitrust"), "package vignette for more details about the models used.")
+        tags$li("See the", tags$a(href = "https://oligopod.github.io/antitrust/articles/Workflow.html", target = "_blank", rel = "noopener noreferrer", "antitrust"), "package vignette for more details about the models used.")
       )),
       hr(),
       radioButtons("calcElast", "Calibrate model parameters using:", choices = c("market elasticity and 1 or more margins", "2 or more margins")),
@@ -435,7 +435,7 @@ vertical_merger_page <- function() {
       helpText(tags$ul(
         tags$li("Copy and paste or manually enter market data into the Inputs table."),
         tags$li(htmlOutput("directionsVertical")),
-        tags$li("See the", tags$a(href = "https://github.com/oligopod/vertical/tree/main/vignettes", "vertical"), "package vignette for more details about the models used.")
+        tags$li("See the", tags$a(href = "https://oligopod.github.io/vertical/articles/linked-supply-chain-merger.html", target = "_blank", rel = "noopener noreferrer", "vertical"), "package vignette for more details about the models used.")
       )),
       hr(),
       sliderInput("addRowsVertical", "Add rows to Inputs table:", value = 10, min = 5, max = 50, step = 5),
@@ -566,18 +566,21 @@ introduction_page <- function() {
       h1(class = "ct-title", HTML("Welcome to the <em>competitiontoolbox</em> Shiny App")),
       h3("Overview"),
       p(
-        "Use competitiontoolbox to run iovrse models in your browser. Simulate horizontal mergers with",
-        tags$a(href = "https://github.com/oligopod/antitrust", "antitrust"),
+        "Use competitiontoolbox to run ioverse models in your browser. Simulate horizontal mergers with",
+        tags$a(href = "https://github.com/oligopod/antitrust", target = "_blank", rel = "noopener noreferrer", "antitrust"),
         ", vertical mergers with",
-        tags$a(href = "https://github.com/oligopod/vertical", "vertical"),
+        tags$a(href = "https://github.com/oligopod/vertical", target = "_blank", rel = "noopener noreferrer", "vertical"),
         "and tariffs or quotas with",
-        tags$a(href = "https://github.com/oligopod/trade", "trade"), "."
+        tags$a(href = "https://github.com/oligopod/trade", target = "_blank", rel = "noopener noreferrer", "trade"), "."
       ),
       tags$ul(
         tags$li("Simulate mergers, tariffs, and quotas under various specifications and market conditions."),
-        tags$li("Numerically simulate horizontal and vertical mergers."),
+        tags$li("For a horizontal Logit Bertrand merger, optionally combine the merging firms’ offerings into one product."),
+        tags$li("Use Save for comparison below the equilibrium checks. Open Compare to review saved runs in this session or choose Download CSV."),
+        tags$li("Browse stored merger results or select Tariffs under Numerical Simulations for tariff distributions."),
         tags$li("Visualize estimated effects on prices, surplus, market structure, and related outcomes.")
       ),
+      p("Use R directly for analyses with coordination, financial or antitrustBayes. These packages are outside the app."),
       p("Users may input simulation parameters in the sidebars and edit market conditions in the input tables, including prices, margins, and shares."),
       p(
         "To better understand the types of predictions that these models make, users may also view the distribution of outcomes from numerical simulations. See",
@@ -644,7 +647,7 @@ horizontal_numerical_page <- function() {
             width = 330,
             numerical_sidebar(
               tags$li(htmlOutput("sumNumMergerATR")),
-              tags$li(helpText("See ", tags$a(href = "https://doi.org/10.13140/RG.2.2.30872.85760/1", "Taragin and Loudermilk (2019)"), "for further details.")),
+              tags$li(helpText("See ", tags$a(href = "https://doi.org/10.13140/RG.2.2.30872.85760/1", target = "_blank", rel = "noopener noreferrer", "Taragin and Loudermilk (2019)"), "for further details.")),
               output = tagList(
                 selectInput("outcomeSumATR", "Outcome to Report:", choices = c("Consumer Harm ($)", "Producer Benefit ($)", "Net Harm ($)", "Industry Price Change (%)", "Merging Party Price Change (%)")),
                 sliderInput("shareOutSumATR", "Restrict Market by Outside Share (%):", value = 30, min = 20, max = 70, step = 10)
@@ -662,7 +665,7 @@ horizontal_numerical_page <- function() {
             width = 330,
             numerical_sidebar(
               tags$li(htmlOutput("indicNumMergerATR")),
-              tags$li(helpText("See ", tags$a(href = "https://doi.org/10.13140/RG.2.2.30872.85760/1", "Taragin and Loudermilk (2019)"), "for further details.")),
+              tags$li(helpText("See ", tags$a(href = "https://doi.org/10.13140/RG.2.2.30872.85760/1", target = "_blank", rel = "noopener noreferrer", "Taragin and Loudermilk (2019)"), "for further details.")),
               output = tagList(
                 radioButtons("pooledIndATR", "Plot Display:", choices = c("Pooled", "By Demand Model"), selected = "Pooled"),
                 selectInput("indexIndATR", "Index:", choices = c("Firm Count", "HHI", "Delta HHI", "UPP", "CMCR", "Harm2nd")),
@@ -686,7 +689,7 @@ vertical_numerical_page <- function() {
         sidebar = bslib::sidebar(
           width = 330,
           numerical_sidebar(
-            tags$li(helpText("See ", tags$a(href = "https://doi.org/10.1111/1756-2171.12385", "Sheu and Taragin (2021)"), "for further details.")),
+            tags$li(helpText("See ", tags$a(href = "https://doi.org/10.1111/1756-2171.12385", target = "_blank", rel = "noopener noreferrer", "Sheu and Taragin (2021)"), "for further details.")),
             output = input
           )
         ),
