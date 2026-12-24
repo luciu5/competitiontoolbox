@@ -4,7 +4,7 @@ For local application verification and the remaining browser gate, see
 [release readiness](READINESS.md). Local checkout fixtures do not replace a
 hosted dependency-stack check or a real browser run.
 
-All four upstream repositories, including `luciu5/vertical`, are public. The
+All four upstream repositories, including `oligopod/vertical`, are public. The
 workflow clones them over public HTTPS. No personal access token or repository
 Actions secret is required, including for fork `pull_request` events. An old
 `VERTICAL_READ_TOKEN` secret can be removed; the workflow does not read it.

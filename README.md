@@ -22,7 +22,7 @@ The app allows users to
 * copy auto-generated R code that runs the inputted simulation
 
 Read the [horizontal merger workflow](https://github.com/luciu5/antitrust/blob/master/vignettes/Workflow.Rmd),
-[linked supply-chain guide](https://github.com/luciu5/vertical/blob/main/vignettes/linked-supply-chain-merger.Rmd)
+[linked supply-chain guide](https://github.com/oligopod/vertical/blob/main/vignettes/linked-supply-chain-merger.Rmd)
 or [trade reference](https://github.com/luciu5/trade/blob/master/vignettes/Reference.Rmd)
 for model assumptions and inputs.
 

@@ -262,7 +262,7 @@ vertical_results_tabs <- function() {
       equilibrium_panel("Vertical"),
       h4("Parameters"),
       verbatimTextOutput("parametersVertical"),
-      helpText("See the", tags$a(href = "https://github.com/luciu5/vertical/tree/main/vignettes", "vertical"), "package vignette for more details about the parameters displayed here.")
+      helpText("See the", tags$a(href = "https://github.com/oligopod/vertical/tree/main/vignettes", "vertical"), "package vignette for more details about the parameters displayed here.")
     ),
     bslib::nav_panel("R Code", value = "codepanelVertical", verbatimTextOutput("results_codeVertical")),
     bslib::nav_panel(
@@ -435,7 +435,7 @@ vertical_merger_page <- function() {
       helpText(tags$ul(
         tags$li("Copy and paste or manually enter market data into the Inputs table."),
         tags$li(htmlOutput("directionsVertical")),
-        tags$li("See the", tags$a(href = "https://github.com/luciu5/vertical/tree/main/vignettes", "vertical"), "package vignette for more details about the models used.")
+        tags$li("See the", tags$a(href = "https://github.com/oligopod/vertical/tree/main/vignettes", "vertical"), "package vignette for more details about the models used.")
       )),
       hr(),
       sliderInput("addRowsVertical", "Add rows to Inputs table:", value = 10, min = 5, max = 50, step = 5),
@@ -569,7 +569,7 @@ introduction_page <- function() {
         "Use competitiontoolbox to run iovrse models in your browser. Simulate horizontal mergers with",
         tags$a(href = "https://github.com/luciu5/antitrust", "antitrust"),
         ", vertical mergers with",
-        tags$a(href = "https://github.com/luciu5/vertical", "vertical"),
+        tags$a(href = "https://github.com/oligopod/vertical", "vertical"),
         "and tariffs or quotas with",
         tags$a(href = "https://github.com/luciu5/trade", "trade"), "."
       ),
