@@ -24,7 +24,7 @@ to reproduce and compare both runs. This walkthrough uses
 
 ## Open the app and choose the question
 
-If needed, follow the [installation instructions](https://github.com/luciu5/competitiontoolbox#installation)
+If needed, follow the [installation instructions](https://github.com/oligopod/competitiontoolbox#installation)
 in a fresh R session. Launch the app locally:
 
 ```{r launch, eval=FALSE}
@@ -230,12 +230,12 @@ See @screen2019 and @sheuTaragin2021
 for those studies.
 
 For a script-based horizontal workflow, read
-[antitrust's Workflow](https://github.com/luciu5/antitrust/blob/master/vignettes/Workflow.Rmd).
-For [vertical mergers](https://github.com/luciu5/vertical/blob/main/vignettes/linked-supply-chain-merger.Rmd),
+[antitrust's Workflow](https://github.com/oligopod/antitrust/blob/master/vignettes/Workflow.Rmd).
+For [vertical mergers](https://github.com/oligopod/vertical/blob/main/vignettes/linked-supply-chain-merger.Rmd),
 the grid supplies shares without a total market size. Treat welfare figures
 as normalized values. They do not measure total dollars for the market.
 
-For [trade policies](https://github.com/luciu5/trade/blob/master/vignettes/Reference.Rmd),
+For [trade policies](https://github.com/oligopod/trade/blob/master/vignettes/Reference.Rmd),
 enter tariffs as fractions of consumer price. Convert a statutory duty once
 with `trade::tariff_rate(.25)` to enter 0.20. Quotas are fractions of current
 output. A blank quota or `Inf` leaves output unlimited. The example caps the

@@ -156,9 +156,9 @@ jobs:
           echo "COMPETITIONTOOLBOX_TEST_TIER=$TEST_TIER" >> "$GITHUB_ENV"
 
           source .ci/dependency-refs.sh
-          ANTITRUST_SHA="$(clone_at_ref luciu5/antitrust "$ANTITRUST_REF" "$SOURCE_ROOT/antitrust")"
-          COORDINATION_SHA="$(clone_at_ref luciu5/coordination "$COORDINATION_REF" "$SOURCE_ROOT/coordination")"
-          TRADE_SHA="$(clone_at_ref luciu5/trade "$TRADE_REF" "$SOURCE_ROOT/trade")"
+          ANTITRUST_SHA="$(clone_at_ref oligopod/antitrust "$ANTITRUST_REF" "$SOURCE_ROOT/antitrust")"
+          COORDINATION_SHA="$(clone_at_ref oligopod/coordination "$COORDINATION_REF" "$SOURCE_ROOT/coordination")"
+          TRADE_SHA="$(clone_at_ref oligopod/trade "$TRADE_REF" "$SOURCE_ROOT/trade")"
           VERTICAL_SHA="$(clone_at_ref oligopod/vertical "$VERTICAL_REF" "$SOURCE_ROOT/vertical")"
           {
             echo "resolved_antitrust_sha=$ANTITRUST_SHA"

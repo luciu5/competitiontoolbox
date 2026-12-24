@@ -20,8 +20,8 @@ Description: Explore merger and trade policy counterfactuals in an interactive
     competition, and compare simulated outcomes with the baseline. The
     application uses 'antitrust' for horizontal mergers, 'vertical' for
     vertical mergers, and 'trade' for tariffs and quotas.
-URL: https://github.com/luciu5/competitiontoolbox
-BugReports: https://github.com/luciu5/competitiontoolbox/issues
+URL: https://oligopod.github.io/competitiontoolbox/, https://github.com/oligopod/competitiontoolbox
+BugReports: https://github.com/oligopod/competitiontoolbox/issues
 Suggests: testthat, knitr, rmarkdown, remotes
 VignetteBuilder: knitr
 License: CC0

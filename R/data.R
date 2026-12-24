@@ -97,7 +97,7 @@
 #' @source Historical tariff study summaries imported from
 #'   \code{moncombert/data/results.RData} by \code{data-raw/ctdata.R}.
 #' @details The corresponding historical
-#'   \href{https://github.com/luciu5/trade/blob/6bc5ca097b9f4b7420aac83775ad695d27ad7c00/R/summary-methods.R}{trade market summary}
+#'   \href{https://github.com/oligopod/trade/blob/6bc5ca097b9f4b7420aac83775ad695d27ad7c00/R/summary-methods.R}{trade market summary}
 #'   supplies price changes in percent and welfare in model monetary units.
 #'   The original import multiplied every outcome by 100. The packaged
 #'   whiskers and quartiles reverse that multiplier. The archived producer

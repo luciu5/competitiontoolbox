@@ -10,7 +10,7 @@ mergers (2), tariffs (16), and quotas (2). The
 [hosted app](https://daag.shinyapps.io/ct_shiny/) and the CRAN release can
 differ from this development branch.
 
-[Release notes](NEWS.md) · [Report a bug](https://github.com/luciu5/competitiontoolbox/issues/new?template=bug_report.yml)
+[Release notes](NEWS.md) · [Report a bug](https://github.com/oligopod/competitiontoolbox/issues/new?template=bug_report.yml)
 
 ## Features
 
@@ -21,9 +21,9 @@ The app allows users to
 * browse stored horizontal and supply-chain simulation results and their distributions
 * copy auto-generated R code that runs the inputted simulation
 
-Read the [horizontal merger workflow](https://github.com/luciu5/antitrust/blob/master/vignettes/Workflow.Rmd),
+Read the [horizontal merger workflow](https://github.com/oligopod/antitrust/blob/master/vignettes/Workflow.Rmd),
 [linked supply-chain guide](https://github.com/oligopod/vertical/blob/main/vignettes/linked-supply-chain-merger.Rmd)
-or [trade reference](https://github.com/luciu5/trade/blob/master/vignettes/Reference.Rmd)
+or [trade reference](https://github.com/oligopod/trade/blob/master/vignettes/Reference.Rmd)
 for model assumptions and inputs.
 
 For more details concerning the numerical simulations included in the app, consult [Taragin and Loudermilk (2019)](https://doi.org/10.13140/RG.2.2.30872.85760/1) and [Sheu and Taragin (2021)](https://doi.org/10.1111/1756-2171.12385).

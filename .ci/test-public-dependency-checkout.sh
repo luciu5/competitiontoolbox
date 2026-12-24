@@ -17,8 +17,7 @@ assert "secrets." not in workflow, "public stack CI must not require repository 
 assert "pull_request_target" not in workflow
 for package, variable in (("antitrust", "ANTITRUST"), ("coordination", "COORDINATION"),
                           ("trade", "TRADE"), ("vertical", "VERTICAL")):
-    owner = "oligopod" if package == "vertical" else "luciu5"
-    assert f'clone_at_ref {owner}/{package} "${variable}_REF"' in workflow
+    assert f'clone_at_ref oligopod/{package} "${variable}_REF"' in workflow
     assert f'install_source {package} "${variable}_SRC"' in workflow
     assert f'check_upstream {package} "${variable}_SRC"' in workflow
     assert f"package: {package}\n" in workflow

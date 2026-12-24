@@ -199,7 +199,7 @@ horizontal_results_tabs <- function() {
       equilibrium_panel(""),
       h4("Parameters"),
       verbatimTextOutput("parameters"),
-      helpText("See the", tags$a(href = "https://github.com/luciu5/antitrust/tree/master/vignettes", "antitrust"), "package vignette for more details about the parameters displayed here.")
+      helpText("See the", tags$a(href = "https://github.com/oligopod/antitrust/tree/master/vignettes", "antitrust"), "package vignette for more details about the parameters displayed here.")
     ),
     bslib::nav_panel("R Code", value = "codepanel", verbatimTextOutput("results_code")),
     bslib::nav_panel(
@@ -343,7 +343,7 @@ trade_results_tabs <- function(type) {
       equilibrium_panel(suffix),
       h4("Parameters"),
       verbatimTextOutput(paste0("parameters", suffix)),
-      helpText("See the", tags$a(href = "https://github.com/luciu5/trade/tree/master/vignettes", "trade"), "package vignette for more details about the parameters displayed here.")
+      helpText("See the", tags$a(href = "https://github.com/oligopod/trade/tree/master/vignettes", "trade"), "package vignette for more details about the parameters displayed here.")
     ),
     bslib::nav_panel("R Code", value = code, verbatimTextOutput(paste0("results_code", suffix))),
     bslib::nav_panel(
@@ -368,7 +368,7 @@ horizontal_merger_page <- function() {
       helpText(tags$ul(
         tags$li("Copy and paste or manually enter market data into the Inputs table."),
         tags$li("Click Simulate to simulate a merger between 'Firm1' and 'Firm2'."),
-        tags$li("See the", tags$a(href = "https://github.com/luciu5/antitrust/tree/master/vignettes", "antitrust"), "package vignette for more details about the models used.")
+        tags$li("See the", tags$a(href = "https://github.com/oligopod/antitrust/tree/master/vignettes", "antitrust"), "package vignette for more details about the models used.")
       )),
       hr(),
       radioButtons("calcElast", "Calibrate model parameters using:", choices = c("market elasticity and 1 or more margins", "2 or more margins")),
@@ -567,11 +567,11 @@ introduction_page <- function() {
       h3("Overview"),
       p(
         "Use competitiontoolbox to run iovrse models in your browser. Simulate horizontal mergers with",
-        tags$a(href = "https://github.com/luciu5/antitrust", "antitrust"),
+        tags$a(href = "https://github.com/oligopod/antitrust", "antitrust"),
         ", vertical mergers with",
         tags$a(href = "https://github.com/oligopod/vertical", "vertical"),
         "and tariffs or quotas with",
-        tags$a(href = "https://github.com/luciu5/trade", "trade"), "."
+        tags$a(href = "https://github.com/oligopod/trade", "trade"), "."
       ),
       tags$ul(
         tags$li("Simulate mergers, tariffs, and quotas under various specifications and market conditions."),
