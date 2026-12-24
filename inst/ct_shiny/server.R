@@ -12,9 +12,9 @@ get_vignette_link <- function(topic, package) {
 reference_panel <- function(topic, package, id) {
     link <- get_vignette_link(topic, package = package)
     online <- switch(package,
-        antitrust = "https://github.com/oligopod/antitrust/blob/master/vignettes/Workflow.Rmd",
-        vertical = "https://github.com/oligopod/vertical/blob/main/vignettes/linked-supply-chain-merger.Rmd",
-        trade = "https://github.com/oligopod/trade/blob/master/vignettes/Reference.Rmd",
+        antitrust = "https://oligopod.github.io/antitrust/articles/Workflow.html",
+        vertical = "https://oligopod.github.io/vertical/articles/linked-supply-chain-merger.html",
+        trade = "https://oligopod.github.io/trade/articles/Reference.html",
         paste0("https://CRAN.R-project.org/package=", package))
     online_link <- shiny::tags$a(href = online, target = "_blank",
                                 rel = "noopener noreferrer",

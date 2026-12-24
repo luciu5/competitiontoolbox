@@ -35,7 +35,7 @@ ct_source_app <- function(...) {
 ct_require_stack <- function() {
   for (pkg in c("antitrust", "trade", "vertical")) {
     if (!"calibrate_model" %in% getNamespaceExports(pkg))
-      stop("Refresh ", pkg, " with the iovrse development installer.")
+      stop("Refresh ", pkg, " with the ioverse development installer.")
   }
 }
 

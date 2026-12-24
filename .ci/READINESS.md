@@ -38,10 +38,9 @@ A socket-enabled browser run remains required before a public release:
    copied R code in a fresh R session and compare the selected scenario's
    results. Retain browser-console/app errors and screenshots.
 
-There is currently no user-facing download handler/button/link in the app.
-The export feature is copied R code; a “download smoke” is inapplicable until
-such a feature exists. Do not add a new download feature merely to clear a
-historical checklist item.
+Save two runs with **Save for comparison** and open **Compare**. Use
+**Download CSV** and verify the saved runs and values against the comparison
+table. Check copied R code separately.
 
 The former private-vertical token guard has been removed because vertical is
 public. Hosted checks now exercise the full public dependency stack, including

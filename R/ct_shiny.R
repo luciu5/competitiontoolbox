@@ -20,7 +20,7 @@
 #' and simulate the effects of horizontal mergers under different competitive regimes included in the
 #' \code{antitrust} package. The \code{vertical} package owns the vertical merger workflow, including
 #' its model calibration and simulation.
-#' The iovrse development packages must provide \code{calibrate_model()}.
+#' The ioverse development packages must provide \code{calibrate_model()}.
 #' Inspect Messages and Diagnostics for warnings and equilibrium checks.
 #' Copy the R Code tab to reproduce the last simulation in a fresh R session.
 #' See \code{vignette("gui-to-r-merger", package = "competitiontoolbox")}
@@ -38,7 +38,7 @@ ct_shiny <- function() {
   for (pkg in c("antitrust", "trade", "vertical")) {
     if (!"calibrate_model" %in% getNamespaceExports(pkg)) {
       stop("The installed ", pkg, " lacks calibrate_model(). Restart R and run ",
-           "install_iovrse('competitiontoolbox') using the development installer.",
+           "install_ioverse('competitiontoolbox') using the development installer.",
            call. = FALSE)
     }
   }
