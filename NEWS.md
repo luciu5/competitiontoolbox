@@ -1,3 +1,7 @@
+# competitiontoolbox 0.9.1.9004
+
+- Use the shared `pre` argument in application reports and the R code generated for horizontal, vertical and trade scenarios.
+
 # competitiontoolbox 0.9.1.9003
 
 - Correct the scale of the historical tariff summary statistics and label each plot with its outcome units and exact post-tariff rate.

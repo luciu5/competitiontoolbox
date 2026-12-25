@@ -122,10 +122,10 @@ output$results_mktelast <- renderTable({
 
   if(input$inTabset != "elastpanel" || input$simulate == 0 || is.null(values[["sim"]])){return()}
 
-  if(input$pre_elast == "Pre-Merger"){ preMerger = TRUE}
-  else{preMerger = FALSE}
+  if(input$pre_elast == "Pre-Merger"){ pre = TRUE}
+  else{pre = FALSE}
 
-  res <- as.matrix(antitrust::elast(horizontal_report_state(values[["sim"]], preMerger), preMerger=preMerger, market = TRUE))
+  res <- as.matrix(antitrust::elast(horizontal_report_state(values[["sim"]], pre), pre=pre, market = TRUE))
   colnames(res) <- "Market"
   res
 
@@ -136,10 +136,10 @@ output$results_mktelastVertical <- renderTable({
 
   if(input$inTabsetVertical != "elastpanelVertical" || input$simulateVertical == 0 || is.null(valuesVertical[["sim"]])){return()}
 
-  if(input$pre_elastVertical == "Pre-Merger"){preMerger = TRUE}
-  else{preMerger = FALSE}
+  if(input$pre_elastVertical == "Pre-Merger"){pre = TRUE}
+  else{pre = FALSE}
 
-  res <- as.matrix(vertical::elast(valuesVertical[["sim"]], preMerger = preMerger, market = TRUE))
+  res <- as.matrix(vertical::elast(valuesVertical[["sim"]], pre = pre, market = TRUE))
   colnames(res) <- "Market"
   res
 
@@ -153,15 +153,15 @@ output$results_elast <- renderTable({
 
   if(input$inTabset != "elastpanel" || input$simulate == 0 || is.null(values[["sim"]])){return()}
 
-  if(input$pre_elast == "Pre-Merger"){preMerger = TRUE}
-  else{preMerger = FALSE}
+  if(input$pre_elast == "Pre-Merger"){pre = TRUE}
+  else{pre = FALSE}
 
   if(model_supports_diversion(values[["sim"]]) && input$diversions){
-    res <- antitrust::diversion(horizontal_report_state(values[["sim"]], preMerger), preMerger = preMerger)
+    res <- antitrust::diversion(horizontal_report_state(values[["sim"]], pre), pre = pre)
   }
-  else{res <- antitrust::elast(horizontal_report_state(values[["sim"]], preMerger), preMerger = preMerger)}
+  else{res <- antitrust::elast(horizontal_report_state(values[["sim"]], pre), pre = pre)}
   sim <- values[["sim"]]
-  if (!preMerger && !is.null(attr(sim, "equilibrium_baseline", exact = TRUE))) {
+  if (!pre && !is.null(attr(sim, "equilibrium_baseline", exact = TRUE))) {
     active <- match(sim@labels[sim@subset], rownames(res))
     if (anyNA(active)) active <- which(sim@subset)
     res <- res[active, active, drop = FALSE]
@@ -177,13 +177,13 @@ output$results_elastVertical <- renderTable({
 
   if(input$inTabsetVertical != "elastpanelVertical" || input$simulateVertical == 0 || is.null(valuesVertical[["sim"]])){return()}
 
-  if(input$pre_elastVertical == "Pre-Merger"){preMerger = TRUE}
-  else{preMerger = FALSE}
+  if(input$pre_elastVertical == "Pre-Merger"){pre = TRUE}
+  else{pre = FALSE}
 
   if(model_supports_diversion(valuesVertical[["sim"]]) && input$diversionsVertical){
-    res <- vertical::diversion(valuesVertical[["sim"]], preMerger = preMerger)
+    res <- vertical::diversion(valuesVertical[["sim"]], pre = pre)
   }
-  else{res <- vertical::elast(valuesVertical[["sim"]], preMerger = preMerger)}
+  else{res <- vertical::elast(valuesVertical[["sim"]], pre = pre)}
   res <- format_elasticity_table(res, valuesVertical[["sim"]])
 
   res

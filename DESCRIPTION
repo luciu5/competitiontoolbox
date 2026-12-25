@@ -1,7 +1,7 @@
 Package: competitiontoolbox
 Type: Package
 Title: A Graphical Interface for Counterfactual Analysis of Mergers and Trade Policy
-Version: 0.9.1.9003
+Version: 0.9.1.9004
 Date: 2026-12-16
 Authors@R: c(person("Charles", "Taragin", email = "ctaragin+competitiontoolbox@gmail.com",
                   role = c("aut", "cre")),
@@ -14,7 +14,7 @@ Author: Charles Taragin [aut, cre], Kenneth Rios [aut], Paulette Wolak [ctb]
 Maintainer: Charles Taragin <ctaragin+competitiontoolbox@gmail.com>
 Depends: R (>= 4.1.0), shiny, rhandsontable
 RdMacros: Rdpack
-Imports: Rdpack, antitrust (>= 1.0.1.9014), bslib, ggplot2, trade (>= 0.9.1.9001), vertical (>= 0.3.1.9001)
+Imports: Rdpack, antitrust (>= 1.0.1.9020), bslib, ggplot2, trade (>= 0.9.1.9007), vertical (>= 0.3.1.9018)
 Description: Explore merger and trade policy counterfactuals in an interactive
     'Shiny' application. Enter market data, choose a model of demand and
     competition, and compare simulated outcomes with the baseline. The

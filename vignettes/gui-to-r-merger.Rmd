@@ -123,9 +123,9 @@ Neither `not_run` nor `unavailable` gives a convergence verdict.
 ```{r results}
 result <- data.frame(
   product = simdata$product,
-  price_pre = as.numeric(antitrust::calcPrices(simres, preMerger = TRUE)),
-  price_post = as.numeric(antitrust::calcPrices(simres, preMerger = FALSE)),
-  share_post = as.numeric(antitrust::calcShares(simres, preMerger = FALSE))
+  price_pre = as.numeric(antitrust::calcPrices(simres, pre = TRUE)),
+  price_post = as.numeric(antitrust::calcPrices(simres, pre = FALSE)),
+  share_post = as.numeric(antitrust::calcShares(simres, pre = FALSE))
 )
 result$price_change_pct <- 100 * (result$price_post / result$price_pre - 1)
 result$inside_share_post_pct <- 100 * result$share_post / sum(result$share_post)

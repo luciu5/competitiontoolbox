@@ -31,8 +31,8 @@ test_that("A: copied R code reproduces edited UI economics in a clean R process"
     script <- file.path(directory, paste0(page, ".R"))
     result <- file.path(directory, paste0(page, ".rds"))
     writeLines(c(code, paste0("saveRDS(list(prices=", package, "::calcPrices(", object,
-      ",preMerger=FALSE),shares=", package, "::calcShares(", object,
-      ",preMerger=FALSE)),", encodeString(result, quote = '"'), ")")), script)
+      ",pre=FALSE),shares=", package, "::calcShares(", object,
+      ",pre=FALSE)),", encodeString(result, quote = '"'), ")")), script)
     log <- file.path(directory, paste0(page, ".log"))
     status <- system2(file.path(R.home("bin"), "Rscript"), c("--vanilla", shQuote(script)), stdout = log, stderr = log)
     expect_equal(status, 0L, info = paste(page, paste(readLines(log), collapse = "\n")))
@@ -40,8 +40,8 @@ test_that("A: copied R code reproduces edited UI economics in a clean R process"
     actual <- readRDS(result)
     price <- getExportedValue(package, "calcPrices")
     shares <- getExportedValue(package, "calcShares")
-    expect_equal(ct_unname_recursive(actual$prices), ct_unname_recursive(price(expected, preMerger = FALSE)), tolerance = 1e-7, info = page)
-    expect_equal(ct_unname_recursive(actual$shares), ct_unname_recursive(shares(expected, preMerger = FALSE)), tolerance = 1e-7, info = page)
+    expect_equal(ct_unname_recursive(actual$prices), ct_unname_recursive(price(expected, pre = FALSE)), tolerance = 1e-7, info = page)
+    expect_equal(ct_unname_recursive(actual$shares), ct_unname_recursive(shares(expected, pre = FALSE)), tolerance = 1e-7, info = page)
   }
 })
 
@@ -63,8 +63,8 @@ test_that("A: actual Shiny session routes pages and recovers from invalid edited
       inTabsetVertical = "respanelVertical", inTabsetTariffs = "respanelTariffs", inTabsetQuota = "respanelQuota")
     session$setInputs(simulate = 1L)
     expect_null(values$msg$error)
-    expect_true(all(is.finite(antitrust::calcPrices(values$sim, preMerger = FALSE))))
-    baseline <- antitrust::calcPrices(values$sim, preMerger = FALSE)
+    expect_true(all(is.finite(antitrust::calcPrices(values$sim, pre = FALSE))))
+    baseline <- antitrust::calcPrices(values$sim, pre = FALSE)
     session$setInputs(inTabset = "codepanel")
     saved <- output$results_code
     expect_match(saved, "antitrust::calibrate_model", fixed = TRUE)
@@ -84,17 +84,17 @@ test_that("A: actual Shiny session routes pages and recovers from invalid edited
     values$inputData <- valid
     session$setInputs(simulate = 3L)
     expect_null(values$msg$error)
-    expect_equal(antitrust::calcPrices(values$sim, preMerger = FALSE), baseline)
+    expect_equal(antitrust::calcPrices(values$sim, pre = FALSE), baseline)
     session$setInputs(menu = "Tariffs", simulateTariffs = 1L)
     expect_null(valuesTariffs$msg$error)
-    expect_true(all(is.finite(trade::calcPrices(valuesTariffs$sim, preMerger = FALSE))))
+    expect_true(all(is.finite(trade::calcPrices(valuesTariffs$sim, pre = FALSE))))
     session$setInputs(menu = "Quotas", simulateQuota = 1L)
     expect_null(valuesQuota$msg$error)
-    expect_true(all(is.finite(trade::calcPrices(valuesQuota$sim, preMerger = FALSE))))
+    expect_true(all(is.finite(trade::calcPrices(valuesQuota$sim, pre = FALSE))))
     session$setInputs(menu = "Vertical", simulateVertical = 1L)
     expect_null(valuesVertical$msg$error)
-    expect_true(all(is.finite(unlist(vertical::calcPrices(valuesVertical$sim, preMerger = FALSE)))))
-    expect_equal(antitrust::calcPrices(values$sim, preMerger = FALSE), baseline)
+    expect_true(all(is.finite(unlist(vertical::calcPrices(valuesVertical$sim, pre = FALSE)))))
+    expect_equal(antitrust::calcPrices(values$sim, pre = FALSE), baseline)
     # No-vignette development installs should present an explicit message;
     # complete builds should link the current Workflow rather than old Reference.
     expect_match(output$referenceATR$html, "Workflow|iframe")
@@ -207,7 +207,7 @@ test_that("all 34 displayed R scripts replay the simulated market in clean R", {
       package <- row$upstream_package
       expected <- list(checks = equilibrium_checks(state$sim))
       for (method in c("calcPrices", "calcShares", "calcMargins", "calcQuantities")) {
-        expected[[method]] <- getExportedValue(package, method)(state$sim, preMerger = FALSE)
+        expected[[method]] <- getExportedValue(package, method)(state$sim, pre = FALSE)
       }
       saveRDS(expected, file.path(directory, paste0(i, ".rds")))
       writeLines(c("set.seed(260911L)", program,
@@ -215,7 +215,7 @@ test_that("all 34 displayed R scripts replay the simulated market in clean R", {
         sprintf("expected <- readRDS('%d.rds')", i),
         "stopifnot(isTRUE(all.equal(checks, expected$checks, tolerance = 1e-7)))",
         "for (method in setdiff(names(expected), 'checks')) {",
-        sprintf("  actual <- getExportedValue('%s', method)(simres, preMerger = FALSE)", package),
+        sprintf("  actual <- getExportedValue('%s', method)(simres, pre = FALSE)", package),
         "  stopifnot(isTRUE(all.equal(actual, expected[[method]], tolerance = 1e-7)))",
         "}"), file.path(directory, paste0(i, ".R")))
     }

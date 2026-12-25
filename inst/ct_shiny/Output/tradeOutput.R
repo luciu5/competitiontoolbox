@@ -140,7 +140,7 @@ output$results_mktelastTariffs <- renderTable({
   if(input$pre_elastTariffs == "Current Tariff"){preTariff = TRUE}
   else{preTariff = FALSE}
 
-  res <- as.matrix(trade::elast(valuesTariffs[["sim"]], preMerger=preTariff, market = TRUE))
+  res <- as.matrix(trade::elast(valuesTariffs[["sim"]], pre=preTariff, market = TRUE))
   colnames(res)= "Market"
   res
 
@@ -154,7 +154,7 @@ output$results_mktelastQuota <- renderTable({
   if(input$pre_elastQuota == "Current Quota"){ preQuota = TRUE}
   else{preQuota = FALSE}
 
-  res <- as.matrix(trade::elast(valuesQuota[["sim"]], preMerger=preQuota, market = TRUE))
+  res <- as.matrix(trade::elast(valuesQuota[["sim"]], pre=preQuota, market = TRUE))
   colnames(res)= "Market"
   res
 
@@ -167,13 +167,13 @@ output$results_elastTariffs <- renderTable({
 
   if(input$inTabsetTariffs!= "elastpanelTariffs" || input$simulateTariffs == 0 || is.null(valuesTariffs[["sim"]])){return()}
 
-  if(input$pre_elastTariffs == "Current Tariff"){preMerger = TRUE}
-  else{preMerger = FALSE}
+  if(input$pre_elastTariffs == "Current Tariff"){pre = TRUE}
+  else{pre = FALSE}
 
   if(model_supports_diversion(valuesTariffs[["sim"]]) && input$diversionsTariffs){
-    res <- trade::diversion(valuesTariffs[["sim"]], preMerger=preMerger)
+    res <- trade::diversion(valuesTariffs[["sim"]], pre=pre)
   }
-  else{  res <- trade::elast(valuesTariffs[["sim"]], preMerger=preMerger)}
+  else{  res <- trade::elast(valuesTariffs[["sim"]], pre=pre)}
   res <- format_elasticity_table(res, valuesTariffs[["sim"]])
 
   res
@@ -185,13 +185,13 @@ output$results_elastQuota <- renderTable({
 
   if(input$inTabsetQuota != "elastpanelQuota" || input$simulateQuota == 0 || is.null(valuesQuota[["sim"]])){return()}
 
-  if(input$pre_elastQuota == "Current Quota"){ preMerger = TRUE}
-  else{preMerger =FALSE}
+  if(input$pre_elastQuota == "Current Quota"){ pre = TRUE}
+  else{pre =FALSE}
 
   if(model_supports_diversion(valuesQuota[["sim"]]) && input$diversionsQuota){
-    res <- trade::diversion(valuesQuota[["sim"]], preMerger=preMerger)
+    res <- trade::diversion(valuesQuota[["sim"]], pre=pre)
   }
-  else{  res <- trade::elast(valuesQuota[["sim"]], preMerger=preMerger)}
+  else{  res <- trade::elast(valuesQuota[["sim"]], pre=pre)}
   res <- format_elasticity_table(res, valuesQuota[["sim"]])
 
   res

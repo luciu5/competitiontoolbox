@@ -78,7 +78,7 @@ mergersTemplateCode <- function(type){
           paste0("cournot_market <- ", paste(deparse(cournot_market), collapse = "\n")),
           "market_summary <- cournot_market(simres, market)")
       } else {
-        c(paste0("baseline_shares <- antitrust::calcShares(simres, preMerger = TRUE, revenue = ",
+        c(paste0("baseline_shares <- antitrust::calcShares(simres, pre = TRUE, revenue = ",
                  revenue_code, ")"),
           "baseline_shares <- baseline_shares / sum(baseline_shares, na.rm = TRUE)",
           if (spec$demand_id %in% c("ces", "aids")) {
@@ -128,7 +128,7 @@ mergersTemplateCode <- function(type){
         "simres <- antitrust::simulate(fit, change)",
         "details <- antitrust::compare(simres, market = FALSE, outcomes = c('price', 'quantity'))",
         "market_summary <- antitrust::compare(simres, market = TRUE, outcomes = c('quantity', 'profit'))",
-        "antitrust::elast(fit, preMerger = TRUE)", "antitrust::calcDiagnostics(fit)",
+        "antitrust::elast(fit, pre = TRUE)", "antitrust::calcDiagnostics(fit)",
         "checks <- antitrust::checkEquilibrium(simres)", "print(checks)"))
     }
     lines <- c(lines,
@@ -148,8 +148,8 @@ mergersTemplateCode <- function(type){
       market_summary_code,
       "",
       "## Elasticities tab results (pre-merger only)",
-      "antitrust::elast(simres, preMerger = TRUE, market = TRUE)",
-      "antitrust::elast(simres, preMerger = TRUE, market = FALSE)",
+      "antitrust::elast(simres, pre = TRUE, market = TRUE)",
+      "antitrust::elast(simres, pre = TRUE, market = FALSE)",
       "",
       "## Diagnostics tab results",
       "antitrust::calcDiagnostics(simres)",
