@@ -12,11 +12,11 @@ trade_diagnostics <- function(sim, data, elasticity, revenue, homogeneous) {
   output <- data$Output
   if (revenue && !anyNA(prices)) output <- prices * output
   shares <- output / sum(output)
-  fitted_prices <- as.numeric(trade::calcPrices(sim, preMerger = TRUE))
-  fitted_margins <- as.numeric(trade::calcMargins(sim, preMerger = TRUE))
-  fitted_shares <- as.numeric(trade::calcShares(sim, preMerger = TRUE, revenue = revenue))
+  fitted_prices <- as.numeric(trade::calcPrices(sim, pre = TRUE))
+  fitted_margins <- as.numeric(trade::calcMargins(sim, pre = TRUE))
+  fitted_shares <- as.numeric(trade::calcShares(sim, pre = TRUE, revenue = revenue))
   fitted_shares <- fitted_shares / sum(fitted_shares)
-  fitted_elasticity <- trade::elast(sim, preMerger = TRUE, market = TRUE)
+  fitted_elasticity <- trade::elast(sim, pre = TRUE, market = TRUE)
   products <- data.frame(
     "Inputted Prices" = prices,
     "Fitted Prices" = fitted_prices,

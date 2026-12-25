@@ -5,11 +5,11 @@ tradeNoPurch <- function(sim) {
   isCES <- model_uses_revenue_shares(sim)
 
   res <- data.frame('No-purchase\n Share (%)'= c(
-    1 - sum(trade::calcShares(sim, preMerger=TRUE, revenue=isCES)),
-    1 - sum(trade::calcShares(sim, preMerger=FALSE, revenue=isCES))), check.names = FALSE)*100
+    1 - sum(trade::calcShares(sim, pre=TRUE, revenue=isCES)),
+    1 - sum(trade::calcShares(sim, pre=FALSE, revenue=isCES))), check.names = FALSE)*100
 
-  res$'Revenues ($)' <- as.integer(round(c(trade::calcRevenues(sim, preMerger=TRUE, market = TRUE),
-                                           trade::calcRevenues(sim, preMerger=FALSE, market = TRUE))))
+  res$'Revenues ($)' <- as.integer(round(c(trade::calcRevenues(sim, pre=TRUE, market = TRUE),
+                                           trade::calcRevenues(sim, pre=FALSE, market = TRUE))))
 
   spec <- model_result_spec(sim)
   policy_label <- if(identical(spec$page, "Quotas")) "Quota" else "Tariff"

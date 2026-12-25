@@ -5,8 +5,8 @@
 
 ct_expect_nondefault_parity <- function(result, oracle, package, tolerance = 1e-8) {
   for (method in c("calcPrices", "calcShares", "calcMargins", "calcQuantities")) {
-    actual <- getExportedValue(package, method)(result, preMerger = FALSE)
-    expected <- getExportedValue(package, method)(oracle, preMerger = FALSE)
+    actual <- getExportedValue(package, method)(result, pre = FALSE)
+    expected <- getExportedValue(package, method)(oracle, pre = FALSE)
     testthat::expect_equal(
       ct_unname_recursive(actual),
       ct_unname_recursive(expected),
@@ -92,8 +92,8 @@ test_that("asymmetric tariff and quota policy changes use public trade outcomes"
                  info = paste(page, "pre-policy"))
     expect_equal(as.numeric(inputs$policyPost), cases[[page]]$post,
                  info = paste(page, "post-policy"))
-    pre_prices <- trade::calcPrices(result, preMerger = TRUE)
-    post_prices <- trade::calcPrices(result, preMerger = FALSE)
+    pre_prices <- trade::calcPrices(result, pre = TRUE)
+    post_prices <- trade::calcPrices(result, pre = FALSE)
     expect_true(any(abs(unlist(post_prices) - unlist(pre_prices)) > 1e-6),
                 info = paste(page, "policy changes equilibrium prices"))
     ct_expect_nondefault_parity(
@@ -177,13 +177,13 @@ test_that("vertical routes preserve custom upstream and downstream ownership tra
   for (pre_merger in c(TRUE, FALSE)) {
     for (method in c("calcPrices", "calcShares", "calcMargins")) {
       fun <- getExportedValue("vertical", method)
-      actual <- fun(result, preMerger = pre_merger)
-      expected <- fun(oracle, preMerger = pre_merger)
+      actual <- fun(result, pre = pre_merger)
+      expected <- fun(oracle, pre = pre_merger)
       expect_equal(
         ct_unname_recursive(actual),
         ct_unname_recursive(expected),
         tolerance = 1e-7,
-        info = paste("vertical", method, "preMerger", pre_merger)
+        info = paste("vertical", method, "pre", pre_merger)
       )
     }
   }

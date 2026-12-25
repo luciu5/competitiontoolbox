@@ -208,17 +208,17 @@ test_that("EXTENDED/NIGHTLY UI rows match independent public legacy constructors
     }
 
     expect_equal(
-      ct_unname_recursive(do.call(calc, list(migrated, preMerger = FALSE))),
-      ct_unname_recursive(do.call(calc, list(legacy, preMerger = FALSE))),
+      ct_unname_recursive(do.call(calc, list(migrated, pre = FALSE))),
+      ct_unname_recursive(do.call(calc, list(legacy, pre = FALSE))),
       tolerance = if (row$page == "Vertical") 1e-7 else 1e-8,
       info = paste("post prices row", i)
     )
     expect_equal(
       ct_unname_recursive(do.call(shares, c(
-        list(migrated, preMerger = FALSE), share_args
+        list(migrated, pre = FALSE), share_args
       ))),
       ct_unname_recursive(do.call(shares, c(
-        list(legacy, preMerger = FALSE), share_args
+        list(legacy, pre = FALSE), share_args
       ))),
       tolerance = if (row$page == "Vertical") 1e-7 else 1e-8,
       info = paste("post shares row", i)
@@ -239,14 +239,14 @@ test_that("EXTENDED/NIGHTLY UI rows match independent public legacy constructors
       vertical = vertical::calcQuantities
     )
     expect_equal(
-      ct_unname_recursive(calc_margins(migrated, preMerger = FALSE)),
-      ct_unname_recursive(calc_margins(legacy, preMerger = FALSE)),
+      ct_unname_recursive(calc_margins(migrated, pre = FALSE)),
+      ct_unname_recursive(calc_margins(legacy, pre = FALSE)),
       tolerance = if (row$page == "Vertical") 1e-7 else 1e-8,
       info = paste("post margins row", i)
     )
     expect_equal(
-      ct_unname_recursive(calc_quantities(migrated, preMerger = FALSE)),
-      ct_unname_recursive(calc_quantities(legacy, preMerger = FALSE)),
+      ct_unname_recursive(calc_quantities(migrated, pre = FALSE)),
+      ct_unname_recursive(calc_quantities(legacy, pre = FALSE)),
       tolerance = if (row$page == "Vertical") 1e-7 else 1e-8,
       info = paste("post quantities row", i)
     )
@@ -313,24 +313,24 @@ test_that("antitrust route preserves an independently anchored price/share outco
   # The macOS solver differs from the stored solution by up to 5.9e-7
   # price units and 6.8e-8 share points. Bound each component in its own
   # units and retain the tighter same-platform constructor comparisons.
-  prices <- ct_numeric(antitrust::calcPrices(result, preMerger = FALSE))
+  prices <- ct_numeric(antitrust::calcPrices(result, pre = FALSE))
   expected_prices <- c(10.7255783838997, 11.0189290664617,
                        10.1610108142553, 10.1610108142553)
   expect_length(prices, length(expected_prices))
   expect_lt(max(abs(prices - expected_prices)), 1e-6)
   expect_equal(
-    ct_numeric(antitrust::calcPrices(result, preMerger = FALSE)),
-    ct_numeric(antitrust::calcPrices(direct, preMerger = FALSE)),
+    ct_numeric(antitrust::calcPrices(result, pre = FALSE)),
+    ct_numeric(antitrust::calcPrices(direct, pre = FALSE)),
     tolerance = 1e-8
   )
-  shares <- ct_numeric(antitrust::calcShares(result, preMerger = FALSE))
+  shares <- ct_numeric(antitrust::calcShares(result, pre = FALSE))
   expected_shares <- c(.285776081783536, .182580380874095,
                        .194539599832998, .0972697999164992)
   expect_length(shares, length(expected_shares))
   expect_lt(max(abs(shares - expected_shares)), 1e-7)
   expect_equal(
-    ct_numeric(antitrust::calcShares(result, preMerger = FALSE)),
-    ct_numeric(antitrust::calcShares(direct, preMerger = FALSE)),
+    ct_numeric(antitrust::calcShares(result, pre = FALSE)),
+    ct_numeric(antitrust::calcShares(direct, pre = FALSE)),
     tolerance = 1e-8
   )
 })
@@ -375,17 +375,17 @@ test_that("trade tariff and quota routes preserve public legacy outcomes", {
       ))
     }
 
-    expect_equal(ct_numeric(trade::calcPrices(result, preMerger = FALSE)),
+    expect_equal(ct_numeric(trade::calcPrices(result, pre = FALSE)),
                  expected[[page]]$prices, tolerance = 1e-8,
                  info = paste(page, "anchored prices"))
-    expect_equal(ct_numeric(trade::calcShares(result, preMerger = FALSE)),
+    expect_equal(ct_numeric(trade::calcShares(result, pre = FALSE)),
                  expected[[page]]$shares, tolerance = 1e-8,
                  info = paste(page, "anchored shares"))
-    expect_equal(ct_numeric(trade::calcPrices(result, preMerger = FALSE)),
-                 ct_numeric(trade::calcPrices(direct, preMerger = FALSE)),
+    expect_equal(ct_numeric(trade::calcPrices(result, pre = FALSE)),
+                 ct_numeric(trade::calcPrices(direct, pre = FALSE)),
                  tolerance = 1e-8, info = paste(page, "legacy price parity"))
-    expect_equal(ct_numeric(trade::calcShares(result, preMerger = FALSE)),
-                 ct_numeric(trade::calcShares(direct, preMerger = FALSE)),
+    expect_equal(ct_numeric(trade::calcShares(result, pre = FALSE)),
+                 ct_numeric(trade::calcShares(direct, pre = FALSE)),
                  tolerance = 1e-8, info = paste(page, "legacy share parity"))
   }
 })
@@ -406,12 +406,12 @@ test_that("AIDS benchmark and Logit-Cournot tariff route satisfy economics", {
       tariffPre = normalized$policyPre, tariffPost = normalized$policyPost
     )
   ) })
-  expect_equal(ct_numeric(trade::calcPrices(aids, preMerger = FALSE)),
+  expect_equal(ct_numeric(trade::calcPrices(aids, pre = FALSE)),
                c(12.1541096267193, 12.1802629353111,
                  10.8644048365191, 10.8644047842231),
                tolerance = 1e-8)
-  expect_equal(ct_numeric(trade::calcPrices(aids, preMerger = FALSE)),
-               ct_numeric(trade::calcPrices(aids_direct, preMerger = FALSE)),
+  expect_equal(ct_numeric(trade::calcPrices(aids, pre = FALSE)),
+               ct_numeric(trade::calcPrices(aids_direct, pre = FALSE)),
                tolerance = 1e-8)
   expect_identical(attr(aids, "ct_simulation_api", exact = TRUE),
                    "trade::simulate")
@@ -448,11 +448,11 @@ test_that("AIDS benchmark and Logit-Cournot tariff route satisfy economics", {
   outside_pre <- 1 - sum(share_pre)
   mean_utility <- log(share_pre / outside_pre) - alpha * cournot@prices
 
-  share_post <- ct_numeric(trade::calcShares(cournot, preMerger = FALSE))
+  share_post <- ct_numeric(trade::calcShares(cournot, pre = FALSE))
   outside_post <- 1 - sum(share_post)
   price_inverse <- (log(share_post / outside_post) - mean_utility) / alpha
   expect_equal(price_inverse,
-               ct_numeric(trade::calcPrices(cournot, preMerger = FALSE)),
+               ct_numeric(trade::calcPrices(cournot, pre = FALSE)),
                tolerance = 1e-8)
 
   market_size <- cournot@insideSize / cournot@shareInside
@@ -471,8 +471,8 @@ test_that("AIDS benchmark and Logit-Cournot tariff route satisfy economics", {
   }, numeric(1))
   expect_equal(physical_profit_foc, rep(0, length(physical_profit_foc)),
                tolerance = 1e-5)
-  expect_equal(ct_numeric(trade::calcPrices(cournot, preMerger = FALSE)),
-               ct_numeric(trade::calcPrices(cournot_direct, preMerger = FALSE)),
+  expect_equal(ct_numeric(trade::calcPrices(cournot, pre = FALSE)),
+               ct_numeric(trade::calcPrices(cournot_direct, pre = FALSE)),
                tolerance = 1e-8)
 })
 
@@ -501,14 +501,14 @@ test_that("vertical route preserves the public legacy bargaining outcome", {
 
   for (pre in c(TRUE, FALSE)) {
     expect_equal(
-      ct_unname_recursive(vertical::calcPrices(result, preMerger = pre)),
-      ct_unname_recursive(vertical::calcPrices(direct, preMerger = pre)),
-      tolerance = 1e-7, info = paste("prices preMerger", pre)
+      ct_unname_recursive(vertical::calcPrices(result, pre = pre)),
+      ct_unname_recursive(vertical::calcPrices(direct, pre = pre)),
+      tolerance = 1e-7, info = paste("prices pre", pre)
     )
     expect_equal(
-      ct_unname_recursive(vertical::calcShares(result, preMerger = pre)),
-      ct_unname_recursive(vertical::calcShares(direct, preMerger = pre)),
-      tolerance = 1e-7, info = paste("shares preMerger", pre)
+      ct_unname_recursive(vertical::calcShares(result, pre = pre)),
+      ct_unname_recursive(vertical::calcShares(direct, pre = pre)),
+      tolerance = 1e-7, info = paste("shares pre", pre)
     )
   }
 })

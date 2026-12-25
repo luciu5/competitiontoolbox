@@ -17,8 +17,8 @@ cournot_market <- function(sim, market) {
   # A homogeneous market has one price. The upstream market table reports
   # that price and aggregate quantities, with welfare available separately.
   harm <- antitrust::CV(sim)
-  benefit <- sum(antitrust::calcProducerSurplus(sim, preMerger = FALSE) -
-                 antitrust::calcProducerSurplus(sim, preMerger = TRUE))
+  benefit <- sum(antitrust::calcProducerSurplus(sim, pre = FALSE) -
+                 antitrust::calcProducerSurplus(sim, pre = TRUE))
   data.frame(
     "Industry Price Change (%)" = market$priceDelta,
     "Compensating Marginal Cost Reduction (%)" = as.numeric(antitrust::cmcr(sim)),
@@ -63,7 +63,7 @@ mergersSummary <- function(res) {
   # Use the same baseline shares under both ownership structures. Round
   # once, after differencing, so floating-point noise cannot drop a point.
   shares <- if (homogeneous) inputs$Output else {
-    antitrust::calcShares(res, preMerger = TRUE, revenue = revenue)
+    antitrust::calcShares(res, pre = TRUE, revenue = revenue)
   }
   shares <- shares / sum(shares, na.rm = TRUE)
   pre <- antitrust::HHI(shares, owner = inputs[["Pre-merger\n Owner"]])
@@ -75,7 +75,7 @@ mergersSummary <- function(res) {
   dollars <- endsWith(names(result), "($)")
   if (!any(dollars)) return(result)
 
-  total <- antitrust::calcRevenues(res, preMerger = FALSE, market = TRUE)
+  total <- antitrust::calcRevenues(res, pre = FALSE, market = TRUE)
   if (!is.finite(total) || total == 0) return(result)
   percentages <- result[1, dollars, drop = FALSE] * 100 / total
   result[2, ] <- NA_real_
